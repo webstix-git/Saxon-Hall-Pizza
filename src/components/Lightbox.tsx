@@ -100,14 +100,14 @@ export default function Lightbox() {
 
   return (
     <div id="lightbox" className="lb-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image viewer">
+      <button type="button" className="lb-close" id="lb-close" aria-label="Close">
+        &times;
+      </button>
       <div className="lb-stage">
         <button type="button" className="lb-nav" id="lb-prev" aria-label="Previous image">
           &#8249;
         </button>
         <div className="lb-frame-wrap">
-          <button type="button" className="lb-close" id="lb-close" aria-label="Close">
-            &times;
-          </button>
           <div className="lb-frame">
             <img id="lb-img" src="" alt="" />
           </div>
