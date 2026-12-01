@@ -6,18 +6,14 @@ export const metadata: Metadata = {
   title: "Site Map | Saxon Hall Pizza",
 };
 
-const menuPages = [
-  { href: "/menu#appetizers", label: "Appetizers" },
-  { href: "/menu#specialty", label: "Pizza" },
-  { href: "/menu#thin-crust", label: "Thin Crust Pizza" },
-  { href: "/menu#calzone", label: "Calzone" },
-  { href: "/menu#toppings", label: "Toppings" },
-  { href: "/menu#drinks", label: "Drinks" },
-  { href: "/menu#drinks-cans", label: "Cans" },
-  { href: "/menu#drinks-specialties", label: "Specialties" },
-  { href: "/menu#drinks-bottles", label: "Bottles" },
-  { href: "/menu#drinks-wine", label: "Wine" },
-  { href: "/menu#drinks-soda", label: "Soda" },
+const pages = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/menu", label: "Menu" },
+  { href: "/events", label: "Events" },
+  { href: "/hall-rental", label: "Hall Rental" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact Us" },
 ];
 
 function LinkList({ items }: { items: { href: string; label: string }[] }) {
@@ -43,7 +39,7 @@ export default function Page() {
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Site Map</div>
             <h1 style={{ fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px" }}>Site&nbsp;Map</h1>
-            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>Menu sections in one&nbsp;place.</p>
+            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>Find every page in one&nbsp;place.</p>
           </div>
         </div>
       </section>
@@ -58,8 +54,8 @@ export default function Page() {
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box" }} className="prose">
           <div style={{ display: "flex", flexDirection: "column", gap: "36px", maxWidth: "420px" }}>
             <div>
-              <h2 style={{ fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px" }}>Menu</h2>
-              <LinkList items={menuPages} />
+              <h2 style={{ fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px" }}>Pages</h2>
+              <LinkList items={pages} />
             </div>
           </div>
           <div style={{ marginTop: "40px" }}>
