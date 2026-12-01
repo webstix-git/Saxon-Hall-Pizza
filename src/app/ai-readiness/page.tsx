@@ -16,10 +16,10 @@ export default function Page() {
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", width: "34%", verticalAlign: "top"}}>Business name</td><td style={{padding: "12px 0", color: "#5a5650"}}>Saxon Hall Pizza</td></tr>
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Business type</td><td style={{padding: "12px 0", color: "#5a5650"}}>Pizza restaurant, pub, and private event hall</td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Location</td><td style={{padding: "12px 0", color: "#5a5650"}}>702 Main St., Brownsville, MN 55919</td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Location</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener">702 Main St., Brownsville, MN 55919</a></td></tr>
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Service area</td><td style={{padding: "12px 0", color: "#5a5650"}}>Brownsville, Minnesota, and surrounding communities</td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Phone</td><td style={{padding: "12px 0", color: "#5a5650"}}><a href="tel:5074824255" style={{color: "#c8102e", textDecoration: "none"}}>507-482-4255</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Email</td><td style={{padding: "12px 0", color: "#5a5650"}}><a href="mailto:saxon_hall@hotmail.com" style={{color: "#c8102e", textDecoration: "none"}}>saxon_hall@hotmail.com</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Phone</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="tel:5074824255">507-482-4255</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Email</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="mailto:saxon_hall@hotmail.com">saxon_hall@hotmail.com</a></td></tr>
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>What We Offer</h2>
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>
@@ -36,19 +36,19 @@ export default function Page() {
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>Key Pages</h2>
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", width: "34%"}}>Home</td><td style={{padding: "12px 0"}}><a href="/" style={{color: "#c8102e", fontWeight: "700", textDecoration: "none"}}>Saxon Hall Pizza home page</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Menu</td><td style={{padding: "12px 0"}}><a href="/menu" style={{color: "#c8102e", fontWeight: "700", textDecoration: "none"}}>Pizzas, appetizers, and drinks</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Events</td><td style={{padding: "12px 0"}}><a href="/events" style={{color: "#c8102e", fontWeight: "700", textDecoration: "none"}}>Bingo, meat raffles, and private parties</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Hall Rental</td><td style={{padding: "12px 0"}}><a href="/hall-rental" style={{color: "#c8102e", fontWeight: "700", textDecoration: "none"}}>Reserve the hall</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Contact</td><td style={{padding: "12px 0"}}><a href="/contact" style={{color: "#c8102e", fontWeight: "700", textDecoration: "none"}}>Phone, email, and directions</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", width: "34%"}}>Home</td><td style={{padding: "12px 0"}}><a className="content-link" href="/">Saxon Hall Pizza home page</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Menu</td><td style={{padding: "12px 0"}}><a className="content-link" href="/menu">Pizzas, appetizers, and drinks</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Events</td><td style={{padding: "12px 0"}}><a className="content-link" href="/events">Bingo, meat raffles, and private parties</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Hall Rental</td><td style={{padding: "12px 0"}}><a className="content-link" href="/hall-rental">Reserve the hall</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700"}}>Contact</td><td style={{padding: "12px 0"}}><a className="content-link" href="/contact">Phone, email, and directions</a></td></tr>
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>Common Questions</h2>
 <p style={{margin: "0 0 8px", fontWeight: "800", color: "#1c1c1c"}}>Where is Saxon Hall Pizza located?</p>
-<p style={{margin: "0 0 18px", color: "#5a5650"}}>702 Main St., Brownsville, MN 55919, serving Brownsville and nearby communities.</p>
+<p style={{margin: "0 0 18px", color: "#5a5650"}}><a className="content-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener">702 Main St., Brownsville, MN 55919</a>, serving Brownsville and nearby communities.</p>
 <p style={{margin: "0 0 8px", fontWeight: "800", color: "#1c1c1c"}}>Do you make pizza from scratch?</p>
 <p style={{margin: "0 0 18px", color: "#5a5650"}}>Yes. Homemade dough, sauce, and sausage are the foundation of every pie.</p>
 <p style={{margin: "0 0 8px", fontWeight: "800", color: "#1c1c1c"}}>Can I rent the hall?</p>
-<p style={{margin: "0 0 18px", color: "#5a5650"}}>Yes. The hall is available for birthdays, weddings, showers, and other private celebrations. Call 507-482-4255 or use the Contact page.</p>
+<p style={{margin: "0 0 18px", color: "#5a5650"}}>Yes. The hall is available for birthdays, weddings, showers, and other private celebrations. Call <a className="content-link" href="tel:5074824255">507-482-4255</a> or use the <a className="content-link" href="/contact">Contact page</a>.</p>
 <p style={{margin: "0 0 8px", fontWeight: "800", color: "#1c1c1c"}}>What is your tagline?</p>
 <p style={{margin: "0", color: "#5a5650"}}>If you come as a stranger, we hope you leave as a friend.</p>
 </div>

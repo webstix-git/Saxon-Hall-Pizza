@@ -119,8 +119,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media (max-width:900px){.drinks-alt,.drinks-alt--flip{grid-template-columns:1fr!important}.drinks-sticky-img{position:relative;top:auto;aspect-ratio:16/10;min-height:220px}.gallery-sticky{top:100px}}
 
 #contact-form .field-invalid{border-color:#c8102e!important;background:#fff1f0!important;box-shadow:0 0 0 1px #c8102e}
-.contact-detail-link{color:#1c1c1c;text-decoration:none;transition:color .15s ease}
-.contact-detail-link:hover{color:#c8102e}
+.contact-detail-link{color:#1c1c1c;text-decoration:none;text-underline-offset:4px;text-decoration-thickness:2px;transition:color .15s ease,text-decoration-color .15s ease}
+.contact-detail-link:hover{color:#c8102e;text-decoration:underline}
+.content-link{color:#c8102e;font-weight:700;text-decoration:none;text-underline-offset:4px;text-decoration-thickness:2px;transition:color .15s ease,text-decoration-color .15s ease}
+.content-link:hover{text-decoration:underline;color:#1a1a1a}
 @media (max-width:900px){#booking [style*="grid-template-columns:repeat(3"]{grid-template-columns:1fr!important}}
 
 .lb-overlay{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.88);display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
