@@ -120,20 +120,7 @@ export default function GalleryContent() {
           </div>
         </div>
       </section>
-      <section style={{ background: "#f4e22c", padding: "56px 0" }}>
-        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "32px", alignItems: "center" }}>
-            <div style={{ flex: "1 1 420px", minWidth: "0", display: "flex", flexDirection: "column", gap: "10px" }}>
-              <h2 style={{ fontSize: "clamp(34px,4.6vw,52px)", fontWeight: "800", color: "#1c1c1c" }}>Taste it in person</h2>
-              <p style={{ margin: "0", fontSize: "18px", color: "#1c1c1c", maxWidth: "46ch" }}>Come in for pizza, a cold drink, or ask about renting the hall for your next private gathering.</p>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-              <a className="btn" href="tel:5074824255" style={{ background: "#1c1c1c", color: "#f4e22c" }}>Call 507-482-4255</a>
-              <a className="btn" href="/hall-rental" style={{ background: "transparent", color: "#1c1c1c", boxShadow: "inset 0 0 0 2px #1c1c1c" }}>Hall Rental Details</a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="cta-banner" style={{backgroundImage: "url('/assets/beer-garden-string-lights.jpg')"}}><div className="cta-banner-inner"><h2>Taste it in person</h2><p>Come in for pizza, a cold drink, or ask about renting the hall for your next private gathering.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>Call 507-482-4255</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>Hall Rental Details</a></div></div></section>
     </>
   );
 }

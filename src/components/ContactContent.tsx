@@ -93,7 +93,7 @@ export default function ContactContent() {
               }}
             >
               <h3 style={{ fontSize: "36px", fontWeight: "700", color: "#1c1c1c" }}>Send us a message</h3>
-              <p style={{ margin: "0", fontSize: "16px", color: "#5a5650" }}>Required fields are marked with an asterisk (*).</p>
+              <p style={{ margin: "0", fontSize: "16px", color: "#5a5650" }}>Required fields are marked with an asterisk (<span style={{ color: "#c8102e" }}>*</span>).</p>
               {showError ? (
                 <div
                   id="contact-form-error"
@@ -114,7 +114,7 @@ export default function ContactContent() {
               ) : null}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: "14px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "0" }}>
-                  <label htmlFor="ct-name" style={{ fontWeight: "700", fontSize: "16px" }}>Your name *</label>
+                  <label htmlFor="ct-name" style={{ fontWeight: "700", fontSize: "16px" }}>Your name <span style={{ color: "#c8102e" }} aria-hidden="true">*</span></label>
                   <input
                     id="ct-name"
                     name="name"
@@ -129,7 +129,7 @@ export default function ContactContent() {
                   />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "0" }}>
-                  <label htmlFor="ct-phone" style={{ fontWeight: "700", fontSize: "16px" }}>Phone *</label>
+                  <label htmlFor="ct-phone" style={{ fontWeight: "700", fontSize: "16px" }}>Phone <span style={{ color: "#c8102e" }} aria-hidden="true">*</span></label>
                   <input
                     id="ct-phone"
                     name="phone"
@@ -145,7 +145,7 @@ export default function ContactContent() {
                 </div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "0" }}>
-                <label htmlFor="ct-email" style={{ fontWeight: "700", fontSize: "16px" }}>Email *</label>
+                <label htmlFor="ct-email" style={{ fontWeight: "700", fontSize: "16px" }}>Email <span style={{ color: "#c8102e" }} aria-hidden="true">*</span></label>
                 <input
                   id="ct-email"
                   name="email"
@@ -160,7 +160,7 @@ export default function ContactContent() {
                 />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label htmlFor="ct-reason" style={{ fontWeight: "700", fontSize: "16px" }}>What can we help with? *</label>
+                <label htmlFor="ct-reason" style={{ fontWeight: "700", fontSize: "16px" }}>What can we help with? <span style={{ color: "#c8102e" }} aria-hidden="true">*</span></label>
                 <select
                   id="ct-reason"
                   name="reason"
@@ -190,7 +190,7 @@ export default function ContactContent() {
                   style={{ font: "inherit", padding: "12px 14px", borderRadius: "12px", border: "2px solid #cfc7aa", background: "#fff", boxSizing: "border-box", width: "100%" }}
                 />
               </div>
-              <div style={{ display: "flex", justifyContent: "center", width: "100%", marginTop: "4px" }}>
+              <div style={{ display: "flex", justifyContent: "flex-start", width: "100%", marginTop: "4px" }}>
                 <button type="submit" className="btn" style={{ background: "#c8102e", color: "#ffffff", border: "0", cursor: "pointer" }}>
                   Send Message
                 </button>
@@ -199,25 +199,37 @@ export default function ContactContent() {
             <div style={{ flex: "1 1 340px", minWidth: "0", display: "flex", flexDirection: "column", gap: "16px" }}>
               <aside style={{ flex: "0 0 auto", background: "#ffffff", borderRadius: "22px", padding: "22px 24px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "12px" }}>
                 <div style={{ fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "24px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", color: "#1c1c1c" }}>Contact Details</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "2px", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
-                  <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Call</div>
-                  <a className="contact-detail-link" href="tel:5074824255" style={{ fontSize: "20px", fontWeight: "800", lineHeight: "1.25" }}>507-482-4255</a>
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.1a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2.1z" /></svg>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
+                    <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Call</div>
+                    <a className="contact-detail-link" href="tel:5074824255" style={{ fontSize: "20px", fontWeight: "800", lineHeight: "1.25" }}>507-482-4255</a>
+                  </div>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "2px", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
-                  <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Email</div>
-                  <a className="contact-detail-link" href="mailto:saxon_hall@hotmail.com" style={{ fontSize: "16px", fontWeight: "800", wordBreak: "break-word", lineHeight: "1.3" }}>saxon_hall@hotmail.com</a>
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
+                    <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Email</div>
+                    <a className="contact-detail-link" href="mailto:saxon_hall@hotmail.com" style={{ fontSize: "16px", fontWeight: "800", wordBreak: "break-word", lineHeight: "1.3" }}>saxon_hall@hotmail.com</a>
+                  </div>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "2px", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
-                  <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Visit</div>
-                  <a className="contact-detail-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener" style={{ fontSize: "16px", fontWeight: "700", lineHeight: "1.35" }}>
-                    702 Main St.<br />Brownsville, MN 55919
-                  </a>
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
+                    <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Visit</div>
+                    <a className="contact-detail-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener" style={{ fontSize: "16px", fontWeight: "700", lineHeight: "1.35" }}>
+                      702 Main St.<br />Brownsville, MN 55919
+                    </a>
+                  </div>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                  <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Hours</div>
-                  <div style={{ fontSize: "16px", lineHeight: "1.4", color: "#1c1c1c" }}>
-                    <strong>Bar:</strong> Tue 4 to 10pm; Wed to Fri 3 to 1am; Sat & Sun 11 to 1am (Mon closed).<br />
-                    <strong>Pizza:</strong> Tue to Fri 4 to 9pm; Sat & Sun 12 to 9pm.
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
+                    <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Hours</div>
+                    <div style={{ fontSize: "16px", lineHeight: "1.4", color: "#1c1c1c" }}>
+                      <strong>Bar:</strong> Tue 4 to 10pm; Wed to Fri 3 to 1am; Sat & Sun 11 to 1am (Mon closed).<br />
+                      <strong>Pizza:</strong> Tue to Fri 4 to 9pm; Sat & Sun 12 to 9pm.
+                    </div>
                   </div>
                 </div>
               </aside>
@@ -234,6 +246,20 @@ export default function ContactContent() {
                 />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+      <section className="cta-banner" style={{ backgroundImage: "url('/assets/bar-area.jpg')" }}>
+        <div className="cta-banner-inner">
+          <h2>Prefer to call?</h2>
+          <p>We are happy to help with hall rental, events, or a menu question.<br />Reach out anytime we are open.</p>
+          <div className="cta-banner-actions">
+            <a className="btn" href="tel:5074824255" style={{ background: "#f4e22c", color: "#1c1c1c" }}>
+              Call 507-482-4255
+            </a>
+            <a className="btn" href="/menu" style={{ background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff" }}>
+              View The Menu
+            </a>
           </div>
         </div>
       </section>

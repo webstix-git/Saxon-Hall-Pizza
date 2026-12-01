@@ -1,66 +1,968 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-const MENU_CATS = [
-  { id: "pizza", label: "Pizza" },
-  { id: "calzone", label: "Calzone" },
-  { id: "appetizers", label: "Appetizers" },
-  { id: "drinks-tap", label: "Tap Beer" },
-  { id: "drinks-cans", label: "Cans" },
-  { id: "drinks-specialties", label: "Specialties" },
-  { id: "drinks-bottles", label: "Bottles" },
-  { id: "drinks-wine", label: "Wine" },
-  { id: "drinks-soda", label: "Soda" },
-] as const;
+type Pizza = {
+  name: string;
+  desc: string;
+  p12: number;
+  p16: number;
+  tag?: string;
+  img?: string;
+};
+
+const money = (n: number) => `$${n.toFixed(2)}`;
+
+const splitTwo = <T,>(arr: T[]): [T[], T[]] => {
+  const mid = Math.ceil(arr.length / 2);
+  return [arr.slice(0, mid), arr.slice(mid)];
+};
+
+const PIZZAS: Pizza[] = [
+  { name: "Garlic Cheese Pizza w/ Sauce", desc: "", p12: 12.5, p16: 18 },
+  { name: "Bacon Cheeseburger", desc: "Homemade Italian sauce, hamburger, bacon, onion, pickles, and tomato", p12: 16, p16: 24 },
+  { name: "Meat Lover", desc: "Pepperoni, sausage, Canadian bacon, bacon, hamburger, and kielbasa", p12: 16.5, p16: 24.5 },
+  { name: "Deluxe", desc: "Sausage, pepperoni, mushrooms, onions, green peppers, and black olives", p12: 16.25, p16: 23.75 },
+  { name: "Saxon Supreme", desc: "Pepperoni, onion, peppers, tomato & pineapple", p12: 15.25, p16: 22.75 },
+  { name: "BBQ Chicken", desc: "BBQ sauce base, chicken, bacon & onion", p12: 13.75, p16: 20.5 },
+  { name: "Chicken Alfredo", desc: "Alfredo base, chicken, bacon, red pepper and mushroom", p12: 14.75, p16: 21.5 },
+  { name: "The Everything", desc: "All 18 toppings!!!", p12: 29.5, p16: 39.75, tag: "All 18 toppings" },
+  { name: "Veggie", desc: "Onion, peppers, mushrooms, black olives, green olives & tomatoes", p12: 15.75, p16: 23.5, tag: "Meatless" },
+  { name: "Hawaiian", desc: "Canadian bacon, red pepper & pineapple", p12: 14, p16: 20.25 },
+  { name: "German Sherman", desc: "Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top", p12: 17.75, p16: 26.75 },
+  { name: "Taco Pizza", desc: "Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips", p12: 17.25, p16: 26 },
+  { name: "Seafood Pizza", desc: "", p12: 17, p16: 27 },
+  { name: "Chicken Bacon Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 16.25, p16: 23.5 },
+  { name: "Mediterranean", desc: "Chicken, onion, tomatoes, bacon, black olives", p12: 16.25, p16: 23.5 },
+];
+
+const TOPPINGS = [
+  "Homemade Italian Sausage", "Pepperoni", "Hamburger", "Canadian Bacon", "Bacon", "Chicken", "Kielbasa",
+  "Onions", "Red Peppers", "Green Peppers", "Green or Black Olives", "Mushrooms", "Pineapple", "Sauerkraut",
+  "Tomatoes", "Pickles", "Jalapeños",
+];
+
+type DrinkItem = { name: string; note?: string };
+type DrinkGroup = { id: string; title: string; items: DrinkItem[] };
+
+const DRINK_GROUPS: DrinkGroup[] = [
+  {
+    id: "drinks-cans",
+    title: "Cans",
+    items: [
+      "Bud Light", "Budweiser", "Busch Light", "Busch NA", "Goose Island IPA", "Goose 312", "Bud Light Chelada",
+      "Bud Light Seltzer Black Cherry", "Export Light", "Keystone Light", "Miller Light", "Miller 64", "Hamm's",
+      "Coors Light", "Old Milwaukee", "PBR", "Down Town Brown",
+    ].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-bottles",
+    title: "Bottles",
+    items: [
+      "Michelob Golden Light", "Michelob Ultra", "Bud Select 55", "Bud Light Lime", "Heineken", "Rolling Rock",
+      "Stella Artois", "Stella Cidre", "Corona", "Corona Light", "St. Pauli Girl", "Beck's", "Guinness",
+      "Honey Weiss", "Leinenkugel's Original", "Grain Belt Premium", "Grain Belt Nordeast", "Coors Original",
+      "Miller High Life", "Miller High Life Light", "Downtown Brown", "Blue Moon", "Newcastle", "Pilsner Urquell",
+      "Redd's Apple Ale", "Angry Orchard", "Sam Adams Boston Lager",
+      { name: "Pearl Street Brewery", note: "Shitty Light, Linalool, Me Myself and IPA, and seasonals" },
+    ].map((d) => (typeof d === "string" ? { name: d } : d)),
+  },
+  {
+    id: "drinks-specialties",
+    title: "Specialties",
+    items: [
+      "Mike's Hard Lemonade", "Mike's Hard Cranberry", "Mike's Hard Strawberry", "Mike's Hard Blackberry",
+      "Henry's Hard Grape", "Henry's Hard Orange Soda", "White Claw Variety", "High Noon Varieties",
+      "Twisted Tea Varieties", "Gluten Free Beer Variety",
+    ].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-wine",
+    title: "Wine",
+    items: ["Merlot", "Cabernet", "Pinot Grigio", "White Zinfandel", "Chardonnay", "Moscato", "Riesling"].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-soda",
+    title: "Soda",
+    items: [
+      "Pepsi", "Diet Pepsi", "Mountain Dew", "Diet Mountain Dew", "Diet A&W", "Dr. Pepper", "Coke", "Diet Coke",
+      "Diet Caffeine Free Coke", "7-Up", "Diet 7-Up", "Lemonade", "Spring Grove Variety", "1919 Root Beer On Tap",
+      "Ginger Ale", "Iced Tea Variety",
+    ].map((name) => ({ name })),
+  },
+];
+
+const APPETIZERS: { name: string; price: number; note?: string }[] = [
+  { name: "Top of the Rock Crab Rangoon's", price: 8 },
+  { name: "Pickle Fries", price: 6 },
+  { name: "Chicken Tender Strips", price: 6 },
+  { name: "Jumbo Saxon Tots", price: 5, note: "Stuffed with cheddar, chives and bacon" },
+  { name: "Broccoli Bites", price: 6 },
+  { name: "Jalapeño Poppers", price: 6, note: "Stuffed with cream cheese" },
+  { name: "Mini Tacos", price: 5 },
+  { name: "Bread Sticks", price: 5 },
+  { name: "Onion Rings", price: 6 },
+  { name: "Pound of Wings", price: 11 },
+  { name: "White Cheddar Curds", price: 8 },
+  { name: "Fries", price: 5 },
+];
+
+const SAUCES = [
+  "Buffalo", "BBQ", "Roasted Garlic", "Blue Cheese", "Sweet Asian", "Ranch",
+  "Honey Mustard", "Chipotle Mayo", "Jalapeño Ranch", "Chipotle Ranch",
+];
+
+const SECTION_IDS = [
+  "appetizers",
+  "specialty",
+  "thin-crust",
+  "calzone",
+  "toppings",
+  "drinks",
+  ...DRINK_GROUPS.map((g) => g.id),
+];
 
 export default function MenuContent() {
-  const [active, setActive] = useState<string>("pizza");
-  const catsRef = useRef<HTMLElement | null>(null);
+  const [query, setQuery] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [active, setActive] = useState("appetizers");
+
+  const q = query.trim().toLowerCase();
+  const match = (s: string) => !q || s.toLowerCase().includes(q);
+  const matchAny = (...parts: string[]) => match(parts.filter(Boolean).join(" "));
+
+  const pizzas = useMemo(
+    () => PIZZAS.filter((p) => matchAny(p.name, p.desc, p.tag || "", "pizza", "specialty pizzas")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q]
+  );
+
+  const drinkGroups = useMemo(() => {
+    return DRINK_GROUPS.map((g) => {
+      const groupHit = matchAny(g.title, "drink", "drinks", "bar");
+      const items = groupHit
+        ? g.items
+        : g.items.filter((d) => matchAny(d.name, d.note || ""));
+      return { ...g, items };
+    }).filter((g) => g.items.length > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  const drinkById = (id: string) => drinkGroups.find((g) => g.id === id);
+
+  const appetizers = useMemo(
+    () => APPETIZERS.filter((a) => matchAny(a.name, a.note || "", "appetizer", "appetizers", "apps", "anytime")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q]
+  );
+
+  const saucesHit = useMemo(
+    () => SAUCES.filter((s) => matchAny(s, "sauce", "sauces")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q]
+  );
+
+  const toppingsHit = useMemo(
+    () => TOPPINGS.filter((t) => matchAny(t, "topping", "toppings")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [q]
+  );
+
+  const showThinCrust = !q || matchAny("thin crust", "cheese", "extra cheese", "take n bake", "build your own", "pizza");
+  const showCalzone = !q || matchAny("calzone", "build your own");
+  const showToppings = toppingsHit.length > 0;
+  const buildHit = showThinCrust || showCalzone || showToppings;
+
+  const showSpecialty = pizzas.length > 0;
+  const showApps = appetizers.length > 0 || saucesHit.length > 0;
+  const showDrinks = drinkGroups.length > 0;
+  const noResults = !showSpecialty && !buildHit && !showApps && !showDrinks;
+  const [pizzaLeft, pizzaRight] = splitTwo(pizzas);
+  const cansGroup = drinkById("drinks-cans");
+  const specialtiesGroup = drinkById("drinks-specialties");
+  const bottlesGroup = drinkById("drinks-bottles");
+  const wineGroup = drinkById("drinks-wine");
+  const sodaGroup = drinkById("drinks-soda");
+  const [bottleLeft, bottleRight] = splitTwo(bottlesGroup?.items || []);
 
   useEffect(() => {
-    const sections = MENU_CATS.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
-    if (!sections.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] }
-    );
-    sections.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const onScroll = () => {
+      let cur = SECTION_IDS[0];
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < 180) cur = id;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const nav = catsRef.current;
-    if (!nav) return;
-    const link = nav.querySelector<HTMLElement>(`.menu-cat[href="#${active}"]`);
-    link?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [active]);
+  const navFood = [
+    showApps ? { id: "appetizers", label: "Appetizers", count: String(appetizers.length) } : null,
+    showSpecialty ? { id: "specialty", label: "Pizza", count: String(pizzas.length) } : null,
+    showThinCrust ? { id: "thin-crust", label: "Thin Crust Pizza", count: "" } : null,
+    showCalzone ? { id: "calzone", label: "Calzone", count: "" } : null,
+    showToppings ? { id: "toppings", label: "Toppings", count: String(toppingsHit.length) } : null,
+  ].filter(Boolean) as { id: string; label: string; count: string }[];
+
+  const navDrinks = drinkGroups.map((g) => ({ id: g.id, label: g.title, count: String(g.items.length) }));
+
+  const downloadMenu = useCallback(async () => {
+    if (downloading) return;
+    setDownloading(true);
+
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const appRows = APPETIZERS.map(
+      (a) =>
+        `<div class="item"><div class="item-top"><span class="name">${esc(a.name)}</span><span class="price">${money(a.price)}</span></div>${
+          a.note ? `<div class="desc">${esc(a.note)}</div>` : ""
+        }</div>`
+    ).join("");
+
+    const pizzaRows = PIZZAS.map(
+      (p) =>
+        `<div class="item"><div class="item-top"><span class="name">${esc(p.name)}</span><span class="prices"><span>${money(p.p12)}</span><span>${money(
+          p.p16
+        )}</span></span></div>${
+          p.desc || p.tag
+            ? `<div class="desc">${esc([p.desc, p.tag].filter(Boolean).join(" · "))}</div>`
+            : ""
+        }</div>`
+    ).join("");
+
+    const toppingChips = TOPPINGS.map((x) => `<span class="chip">${esc(x)}</span>`).join("");
+    const sauceChips = SAUCES.map((x) => `<span class="chip chip-accent">${esc(x)}</span>`).join("");
+
+    const drinkBlocks = DRINK_GROUPS.map((g) => {
+      const names = g.items.map((d) => (d.note ? `${esc(d.name)} <em>(${esc(d.note)})</em>` : esc(d.name))).join(" · ");
+      return `<div class="drink-block"><div class="drink-title">${esc(g.title)}</div><div class="drink-list">${names}</div></div>`;
+    }).join("");
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Saxon Hall Pizza Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Figtree', system-ui, sans-serif;
+    color: #1c1c1c;
+    background: #f3ebda;
+  }
+  .sheet {
+    width: 816px;
+    padding: 22px 26px 18px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(200,16,46,.05), transparent 42%),
+      radial-gradient(circle at 88% 72%, rgba(244,226,44,.08), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(90,70,40,.03) 0 1px, transparent 1px 3px),
+      #f3ebda;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .brand { text-align: center; padding: 4px 8px 8px; }
+  .brand-mark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 42px;
+    line-height: .9;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #c8102e;
+  }
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #5a5650;
+  }
+  .brand-pill {
+    margin: 8px auto 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    color: #f4e22c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .sec-title {
+    margin: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: .95;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #5a6b3a;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .box {
+    border: 2px solid #1a1a1a;
+    border-radius: 14px;
+    padding: 10px 12px 12px;
+    background: rgba(255,255,255,.55);
+  }
+  .box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #c8102e;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: -2px -2px 8px;
+  }
+  .box-head h2 {
+    margin: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .box-head .hint {
+    font-size: 10px;
+    font-weight: 700;
+    color: #f4e22c;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .size-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 18px;
+    margin: 0 0 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #1c1c1c;
+  }
+  .size-row span { min-width: 3.4ch; text-align: right; }
+  .item { padding: 3px 0; border-bottom: 1px solid rgba(28,28,28,.1); }
+  .item:last-child { border-bottom: 0; }
+  .item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #1a1a1a;
+    line-height: 1.15;
+  }
+  .price, .prices {
+    flex: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: #c8102e;
+    font-variant-numeric: tabular-nums;
+  }
+  .prices { display: flex; gap: 18px; }
+  .prices span { min-width: 3.4ch; text-align: right; }
+  .desc { margin-top: 1px; font-size: 10px; line-height: 1.3; color: #5a5650; }
+  .build-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .build-card h3 {
+    margin: 0 0 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    text-transform: uppercase;
+    color: #c8102e;
+  }
+  .build-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 0;
+  }
+  .build-row .prices { color: #c8102e; font-size: 12px; }
+  .note { margin-top: 4px; font-size: 9px; color: #5a5650; font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 16px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #efe6c8;
+    color: #1c1c1c;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .chip-accent { background: #c8102e; color: #ffffff; }
+  .drink-block { margin-top: 6px; }
+  .drink-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #c8102e;
+    letter-spacing: .04em;
+    border-bottom: 1.5px solid #c8102e;
+    padding-bottom: 2px;
+    margin-bottom: 3px;
+  }
+  .drink-list { font-size: 10px; line-height: 1.35; color: #3a3630; }
+  .drink-list em { font-style: italic; color: #5a5650; }
+  .footer-bar {
+    margin-top: 4px;
+    background: #1a1a1a;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .footer-bar .yellow { color: #f4e22c; }
+  .foot-note { text-align: center; font-size: 9px; color: #5a5650; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="sheet" id="menu-sheet">
+    <div class="grid">
+      <div class="col">
+        <section>
+          <div class="sec-head">
+            <h2 class="sec-title">Appetizers</h2>
+            <span class="pill">anytime favorites</span>
+          </div>
+          ${appRows}
+          <div class="note">1 sauce per order. $.50 for each extra sauce.</div>
+          <div class="chips">${sauceChips}</div>
+        </section>
+
+        <section class="box">
+          <div class="box-head">
+            <h2>Build Your Own</h2>
+            <span class="hint">Scratch-made dough</span>
+          </div>
+          <div class="build-grid">
+            <div class="build-card">
+              <h3>Thin Crust Pizza</h3>
+              <div class="size-row"><span>12"</span><span>16"</span></div>
+              <div class="build-row"><span>Cheese</span><span class="prices"><span>$11.00</span><span>$16.00</span></span></div>
+              <div class="build-row"><span>Extra cheese</span><span class="prices"><span>$1.75</span><span>$2.50</span></span></div>
+              <div class="build-row"><span>Additional toppings</span><span class="prices"><span>$1.00</span><span>$1.50</span></span></div>
+              <div class="note">"Take N Bake" available except The Everything.</div>
+            </div>
+            <div class="build-card">
+              <h3>Calzone</h3>
+              <div class="size-row"><span>12"</span></div>
+              <div class="build-row"><span>Cheese</span><span class="price">$8.75</span></div>
+              <div class="build-row"><span>Extra cheese</span><span class="price">$1.75</span></div>
+              <div class="build-row"><span>Additional toppings</span><span class="price">$1.00</span></div>
+              <div class="note">Maximum of 5 toppings.</div>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <div class="sec-head"><h2 class="sec-title" style="font-size:20px;color:#1a1a1a">Toppings</h2></div>
+            <div class="chips">${toppingChips}</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <div class="brand">
+          <div class="brand-mark">Saxon Hall<br />Pizza &amp; Pub</div>
+          <div class="brand-sub">19 Years · Brownsville, MN</div>
+          <div class="brand-pill">Homemade dough, sauce &amp; sausage</div>
+        </div>
+
+        <section class="box">
+          <div class="box-head">
+            <h2>Specialty Pizza</h2>
+            <span class="hint">12" &amp; 16"</span>
+          </div>
+          <div class="size-row"><span>12"</span><span>16"</span></div>
+          ${pizzaRows}
+        </section>
+
+        <section class="box">
+          <div class="box-head">
+            <h2>Drinks</h2>
+            <span class="hint">Full bar</span>
+          </div>
+          ${drinkBlocks}
+        </section>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>702 Main St. Brownsville, MN 55919</span>
+      <span class="yellow">507-482-4255</span>
+      <span>saxonhallpizza.com</span>
+      <span>Carry-out available</span>
+    </div>
+    <div class="foot-note">Prices subject to change. Ask about current specials, bingo, and meat raffles.</div>
+  </div>
+</body>
+</html>`;
+
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;height:1200px;opacity:0;pointer-events:none;border:0;";
+    document.body.appendChild(iframe);
+
+    try {
+      const doc = iframe.contentDocument;
+      if (!doc) throw new Error("Could not access menu document");
+      doc.open();
+      doc.write(html);
+      doc.close();
+
+      // Wait for fonts/layout
+      await new Promise<void>((resolve) => {
+        const done = () => resolve();
+        if (doc.fonts?.ready) doc.fonts.ready.then(done).catch(done);
+        else setTimeout(done, 400);
+        setTimeout(done, 1200);
+      });
+      await new Promise((r) => setTimeout(r, 200));
+
+      const sheet = doc.getElementById("menu-sheet");
+      if (!sheet) throw new Error("Menu sheet missing");
+
+      const html2canvas = (await import("html2canvas")).default;
+      const { jsPDF } = await import("jspdf");
+
+      const canvas = await html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#f3ebda",
+        logging: false,
+        windowWidth: 900,
+      });
+
+      const img = canvas.toDataURL("image/jpeg", 0.95);
+      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 18;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const drawW = canvas.width * ratio;
+      const drawH = canvas.height * ratio;
+      const x = (pageW - drawW) / 2;
+      const y = margin;
+      pdf.addImage(img, "JPEG", x, y, drawW, drawH, undefined, "FAST");
+      pdf.save("saxon-hall-menu.pdf");
+    } catch (err) {
+      console.error(err);
+      alert("Sorry — the menu PDF could not be generated. Please try again.");
+    } finally {
+      iframe.remove();
+      setDownloading(false);
+    }
+  }, [downloading]);
 
   return (
     <>
-<section className="page-hero" style={{backgroundImage: "url('/assets/saxon-hall-interior.jpg')"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%"}}><div style={{display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c"}}>Menu</div><h1 style={{fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px"}}>Our Menu</h1><p style={{margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch"}}>Made from scratch pizza, anytime appetizers, and a full bar, all at fair, affordable prices.</p></div></div></section><nav className="breadcrumb-bar" aria-label="Breadcrumb" style={{background: "#faf6ea"}}><div className="wrap" style={{display: "flex", flexWrap: "wrap", alignItems: "center"}}><a href="/">Home</a><span className="sep">/</span><span className="current">Menu</span></div></nav>
-<div className="menu-cats-bar" aria-label="Menu categories">
-  <div className="wrap">
-    <nav ref={catsRef} className="menu-cats" aria-label="Jump to menu section">
-      {MENU_CATS.map((cat) => (
-        <a
-          key={cat.id}
-          href={`#${cat.id}`}
-          className={`menu-cat${active === cat.id ? " is-active" : ""}`}
-          aria-current={active === cat.id ? "true" : undefined}
-        >
-          {cat.label}
-        </a>
-      ))}
-    </nav>
-  </div>
-</div>
-<section id="pizza" style={{background: "#faf6ea", padding: "80px 0 72px"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>12" and 16"</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>Pizza</h2><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>Every pizza starts with our own dough, sauce, and sausage, made from scratch with fresh ingredients. Pick a specialty pie or build your own.</p></div><div style={{display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "stretch", marginBottom: "48px"}}><div style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", flex: "1 1 360px", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c"}}>Cheese pizza & extras</h3><div style={{display: "flex", justifyContent: "flex-end", gap: "18px", fontSize: "16px", fontWeight: "800", letterSpacing: ".14em", textTransform: "uppercase", color: "#5a5650", margin: "10px 0 0"}}><span style={{minWidth: "62px", textAlign: "right"}}>12"</span><span style={{minWidth: "62px", textAlign: "right"}}>16"</span></div><div style={{display: "flex", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderBottom: "1px solid #e4dcc3", fontWeight: "700"}}><span>Cheese</span><span style={{display: "flex", gap: "18px"}}><span style={{minWidth: "62px", textAlign: "right"}}>$11.00</span><span style={{minWidth: "62px", textAlign: "right", color: "#c8102e"}}>$16.00</span></span></div><div style={{display: "flex", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderBottom: "1px solid #e4dcc3", fontWeight: "700"}}><span>Extra cheese</span><span style={{display: "flex", gap: "18px"}}><span style={{minWidth: "62px", textAlign: "right"}}>+$1.75</span><span style={{minWidth: "62px", textAlign: "right", color: "#c8102e"}}>+$2.50</span></span></div><div style={{display: "flex", justifyContent: "space-between", gap: "12px", padding: "12px 0", borderBottom: "1px solid #e4dcc3", fontWeight: "700"}}><span>Additional toppings</span><span style={{display: "flex", gap: "18px"}}><span style={{minWidth: "62px", textAlign: "right"}}>+$1.00</span><span style={{minWidth: "62px", textAlign: "right", color: "#c8102e"}}>+$1.50</span></span></div><p style={{margin: "14px 0 0", fontSize: "16px", color: "#5a5650"}}>Thin crust “Take N Bake” is available for any thin crust pizza except The Everything.</p></div><div style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", flex: "1 1 360px", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c"}}>Toppings</h3><p style={{margin: "8px 0 14px", color: "#5a5650", fontSize: "16px"}}>Build your own with any of these. Everything starts with homemade dough and sauce.</p><div style={{display: "flex", flexWrap: "wrap", gap: "8px"}}><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Homemade Italian Sausage</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Pepperoni</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Hamburger</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Canadian Bacon</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Bacon</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Chicken</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Kielbasa</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Onions</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Red Peppers</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Green Peppers</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Green or Black Olives</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Mushrooms</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Pineapple</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Sauerkraut</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Tomatoes</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Pickles</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#f1ebd4", fontSize: "16px", fontWeight: "600"}}>Jalapeños</span></div></div></div><div style={{display: "flex", flexWrap: "wrap", gap: "48px", alignItems: "flex-start"}}><div style={{flex: "1 1 560px", minWidth: "0"}}><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "12px"}}><h3 style={{fontSize: "36px", fontWeight: "700", color: "#1c1c1c"}}>Specialty pizzas</h3><div style={{display: "flex", gap: "16px", fontSize: "16px", fontWeight: "800", letterSpacing: ".14em", textTransform: "uppercase", color: "#5a5650"}}><span style={{minWidth: "60px", textAlign: "right"}}>12"</span><span style={{minWidth: "60px", textAlign: "right"}}>16"</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Garlic Cheese Pizza w/ Sauce</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$12.50</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$18.00</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Bacon Cheeseburger</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Homemade Italian sauce, hamburger, bacon, onion, pickles, and tomato</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$16.00</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$24.00</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Meat Lover</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Pepperoni, sausage, Canadian bacon, bacon, hamburger, and kielbasa</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$16.50</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$24.50</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Deluxe</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Sausage, pepperoni, mushrooms, onions, green peppers, and black olives</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$16.25</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$23.75</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Saxon Supreme</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Pepperoni, onion, peppers, tomato & pineapple</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$15.25</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$22.75</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>BBQ Chicken</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>BBQ sauce base, chicken, bacon & onion</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$13.75</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$20.50</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Chicken Alfredo</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Alfredo base, chicken, bacon, red pepper and mushroom</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$14.75</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$21.50</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>The Everything</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>All 18 toppings!!!</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$29.50</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$39.75</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Veggie</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Onion, peppers, mushrooms, black olives, green olives & tomatoes</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$15.75</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$23.50</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Hawaiian</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Canadian bacon, red pepper & pineapple</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$14.00</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$20.25</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>German Sherman</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$17.75</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$26.75</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Taco Pizza</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$17.25</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$26.00</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Seafood Pizza</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$17.00</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$27.00</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Chicken Bacon Ranch</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Ranch base, chicken, bacon, tomatoes, green peppers</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$16.25</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$23.50</span></div></div><div style={{display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "14px", padding: "16px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0", flex: "1"}}><div style={{fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "25px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", lineHeight: "1.1"}}>Mediterranean</div><div style={{fontSize: "16px", color: "#5a5650", marginTop: "2px"}}>Chicken, onion, tomatoes, bacon, black olives</div></div><div style={{display: "flex", gap: "16px", fontWeight: "800", flex: "none"}}><span style={{minWidth: "60px", textAlign: "right"}}>$16.25</span><span style={{minWidth: "60px", textAlign: "right", color: "#c8102e"}}>$23.50</span></div></div></div><div style={{flex: "1 1 300px", minWidth: "0", maxWidth: "420px", display: "flex", flexDirection: "column", gap: "16px"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/5", background: "#262626", width: "100%"}}><img src="/assets/05556706c93acb56581d17f3a3bca32c.jpg" alt="Taco pizza topped with lettuce and crushed nacho chips" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 40%", display: "block"}} /></div><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "1/1", background: "#262626", width: "100%"}}><img src="/assets/b7f048a65d2f5febdfa06e6c8043db49.jpg" alt="Seafood pizza with shrimp, crab and red pepper" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/5", background: "#262626", width: "100%"}}><img src="/assets/320f5457c3952327e8ead38ee9c8524b.jpg" alt="Personal pizza served with a can of Mountain Dew and a bag of chips" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 70%", display: "block"}} /></div></div></div></div></section><section id="calzone" style={{background: "#111111", padding: "80px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexWrap: "wrap", gap: "56px", alignItems: "center"}}><div style={{flex: "1 1 320px", minWidth: "0", maxWidth: "440px"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "22px", aspectRatio: "1/1", background: "#262626", width: "100%"}}><img src="/assets/35535efa90ec0e649b6e15498bdb896a.jpg" alt="Golden calzone on a doily with two dipping sauces" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div></div><div style={{display: "flex", flexDirection: "column", gap: "14px", flex: "1 1 440px", minWidth: "0"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c"}}>12" calzone</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#ffffff"}}>Calzone</h2><p style={{margin: "0", fontSize: "18px", color: "#d8d8d8", maxWidth: "62ch"}}>Folded, baked golden, and served with dipping sauce. Add up to five toppings.</p><div style={{background: "#262626", borderRadius: "18px", padding: "8px 24px", marginTop: "6px", color: "#fff"}}><div style={{display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: "1px solid #3a3a3a", fontWeight: "700"}}><span>Cheese</span><span style={{color: "#f4e22c"}}>$8.75</span></div><div style={{display: "flex", justifyContent: "space-between", padding: "14px 0", borderBottom: "1px solid #3a3a3a", fontWeight: "700"}}><span>Extra cheese</span><span style={{color: "#f4e22c"}}>+$1.75</span></div><div style={{display: "flex", justifyContent: "space-between", padding: "14px 0", fontWeight: "700"}}><span>Additional toppings (maximum of 5)</span><span style={{color: "#f4e22c"}}>+$1.00 each</span></div></div></div></div></div></section><section id="appetizers" style={{background: "#faf6ea", padding: "80px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>Any time of day</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>Anytime appetizers</h2><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>Homemade rangoons, stuffed tots, curds, wings, and more, all easy on the wallet.</p></div><div style={{display: "flex", flexWrap: "wrap", gap: "48px", alignItems: "flex-start"}}><div style={{flex: "1 1 520px", minWidth: "0"}}><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Top of the Rock Crab Rangoon's</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$8.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pickle Fries</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$6.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Chicken Tender Strips</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$6.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Jumbo Saxon Tots</div><div style={{fontSize: "16px", color: "#5a5650"}}>Stuffed with cheddar, chives and bacon</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$5.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Broccoli Bites</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$6.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Jalapeño Poppers</div><div style={{fontSize: "16px", color: "#5a5650"}}>Stuffed with cream cheese</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$6.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mini Tacos</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$5.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bread Sticks</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$5.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Onion Rings</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$6.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pound of Wings</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$11.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>White Cheddar Curds</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$8.00</div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Fries</div></div><div style={{fontWeight: "800", color: "#c8102e", flex: "none"}}>$5.00</div></div><div style={{marginTop: "28px"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c"}}>Sauces</h3><div style={{display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "12px"}}><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Buffalo</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>BBQ</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Roasted Garlic</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Blue Cheese</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Sweet Asian</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Ranch</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Honey Mustard</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Chipotle Mayo</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Jalapeño Ranch</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "36px", padding: "0 14px", borderRadius: "999px", background: "#c8102e", color: "#ffffff", fontSize: "16px", fontWeight: "700"}}>Chipotle Ranch</span></div><p style={{margin: "12px 0 0", color: "#5a5650", fontSize: "16px", fontWeight: "600"}}>1 sauce per order. $.50 for each extra sauce.</p></div></div><div style={{flex: "1 1 300px", minWidth: "0", maxWidth: "420px", display: "flex", flexDirection: "column", gap: "16px"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/5", background: "#262626", width: "100%"}}><img src="/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg" alt="Basket of Saxon Tots with sauerkraut and dipping sauce" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 55%", display: "block"}} /></div><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/0ce03b506ff0cc99ab753516af698d3b.jpg" alt="Three golden fried cheese curds in a red checkered basket" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 40%", display: "block"}} /></div></div></div></div></section><section id="drinks" style={{background: "#faf6ea", padding: "80px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexDirection: "column", gap: "10px", marginBottom: "36px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>Bar & refreshments</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>Drinks</h2><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch", lineHeight: "1.55"}}>Tap beer, cans, bottles, wine, soda, and specialty drinks.<br />Ask about our daily happy hour specials.</p></div><div className="drinks-alt"><div style={{display: "flex", flexDirection: "column", gap: "22px"}}><div id="drinks-tap" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Tap Beer</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Schell's Amber</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Surly Furious</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Summit EPA</div></div></div></div><div id="drinks-cans" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Cans</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Budweiser</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Busch Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Busch NA</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Goose Island IPA</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Goose 312</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Light Chelada</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Light Seltzer Black Cherry</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Export Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Keystone Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Miller Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Miller 64</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Hamm's</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Coors Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Old Milwaukee</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>PBR</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Down Town Brown</div></div></div></div></div><div className="drinks-sticky-img"><img src="/assets/drinks-pink-cup.jpg" alt="Pink specialty drink in a Saxon Hall cup" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", display: "block"}} /></div></div><div className="drinks-alt drinks-alt--flip"><div className="drinks-sticky-img"><img src="/assets/drinks-taps.jpg" alt="Beer taps and Saxon Hall growler on the bar" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", display: "block"}} /></div><div style={{display: "flex", flexDirection: "column", gap: "22px"}}><div id="drinks-specialties" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Specialties</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mike's Hard Lemonade</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mike's Hard Cranberry</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mike's Hard Strawberry</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mike's Hard Blackberry</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Henry's Hard Grape</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Henry's Hard Orange Soda</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>White Claw Variety</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>High Noon Varieties</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Twisted Tea Varieties</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Gluten Free Beer Variety</div></div></div></div><div id="drinks-bottles" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Bottles</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Michelob Golden Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Michelob Ultra</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Select 55</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Bud Light Lime</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Heineken</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Rolling Rock</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Stella Artois</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Stella Cidre</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Corona</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Corona Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>St. Pauli Girl</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Beck's</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Guinness</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Honey Weiss</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Leinenkugel's Original</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Grain Belt Premium</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Grain Belt Nordeast</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Coors Original</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Miller High Life</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Miller High Life Light</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Downtown Brown</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Blue Moon</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Newcastle</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pilsner Urquell</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Redd's Apple Ale</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Angry Orchard</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Sam Adams Boston Lager</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pearl Street Brewery (Shitty Light, Linalool, Me Myself and IPA, and seasonals)</div></div></div></div></div></div><div className="drinks-alt"><div style={{display: "flex", flexDirection: "column", gap: "22px"}}><div id="drinks-wine" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Wine</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Merlot</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Cabernet</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pinot Grigio</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>White Zinfandel</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Chardonnay</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Moscato</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Riesling</div></div></div></div><div id="drinks-soda" className="card" style={{background: "#ffffff", borderRadius: "20px", padding: "28px", boxShadow: "0 0 0 1px #e4dcc3", minWidth: "0"}}><h3 style={{fontSize: "30px", fontWeight: "700", color: "#1c1c1c", marginBottom: "8px"}}>Soda</h3><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Pepsi</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet Pepsi</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Mountain Dew</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet Mountain Dew</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet A&W</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Dr. Pepper</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Coke</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet Coke</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet Caffeine Free Coke</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>7-Up</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Diet 7-Up</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Lemonade</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Spring Grove Variety</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>1919 Root Beer On Tap</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Ginger Ale</div></div></div><div style={{display: "flex", justifyContent: "space-between", gap: "14px", padding: "14px 0", borderBottom: "1px solid #e4dcc3"}}><div style={{minWidth: "0"}}><div style={{fontWeight: "700", fontSize: "18px"}}>Iced Tea Variety</div></div></div></div></div><div className="drinks-sticky-img"><img src="/assets/drinks-growler.jpg" alt="Saxon Hall branded growler on the bar" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", display: "block"}} /></div></div></div></section><section style={{background: "#f4e22c", padding: "56px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexWrap: "wrap", gap: "32px", alignItems: "center"}}><div style={{display: "flex", flexDirection: "column", gap: "12px", flex: "1 1 420px", minWidth: "0"}}><h2 style={{fontSize: "clamp(34px,4.4vw,52px)", fontWeight: "800", color: "#1c1c1c"}}>Hungry yet?</h2><p style={{margin: "0", fontSize: "18px", color: "#1c1c1c", maxWidth: "62ch"}}>Call ahead or stop by. Pizza is made from scratch, so it is worth the short wait.</p></div><div style={{display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center"}}><a className="btn" href="tel:5074824255" style={{background: "#1a1a1a", color: "#f4e22c"}}>Call 507-482-4255</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#1c1c1c", boxShadow: "inset 0 0 0 2px #1c1c1c"}}>Hall Rental Details<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{flex: "none"}}><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div></div></section>
+      <section className="page-hero" style={{ backgroundImage: "url('/assets/saxon-hall-interior.jpg')" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
+            <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Menu</div>
+            <h1 style={{ fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px" }}>Our&nbsp;Menu</h1>
+            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>
+              Made from scratch pizza, anytime appetizers, and a full bar, all at fair, affordable&nbsp;prices.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <nav className="breadcrumb-bar" aria-label="Breadcrumb" style={{ background: "#faf6ea" }}>
+        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+          <a href="/">Home</a>
+          <span className="sep">/</span>
+          <span className="current">Menu</span>
+        </div>
+      </nav>
+
+      <div className="menu-page">
+        <div className="menu-page-inner">
+          <aside className="menu-side">
+            <div className="menu-side-box">
+              <div className="menu-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6157" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+                </svg>
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search the menu"
+                  aria-label="Search the menu"
+                />
+                {query ? (
+                  <button type="button" className="menu-search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+                    ×
+                  </button>
+                ) : null}
+              </div>
+
+              <nav className="menu-side-nav" aria-label="Menu sections">
+                {navFood.length ? (
+                  <div className="menu-side-group">
+                    <div className="menu-side-title">Food</div>
+                    {navFood.map((n) => (
+                      <a key={n.id} href={`#${n.id}`} className={`menu-side-link${active === n.id ? " is-active" : ""}`}>
+                        <span>{n.label}</span>
+                        {n.count ? <span className="menu-side-count">{n.count}</span> : null}
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+                {navDrinks.length ? (
+                  <div className="menu-side-group">
+                    <div className="menu-side-title">Drinks</div>
+                    {navDrinks.map((n) => (
+                      <a key={n.id} href={`#${n.id}`} className={`menu-side-link${active === n.id ? " is-active" : ""}`}>
+                        <span>{n.label}</span>
+                        {n.count ? <span className="menu-side-count">{n.count}</span> : null}
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+              </nav>
+              <button type="button" className="menu-download-btn" onClick={downloadMenu} disabled={downloading} aria-busy={downloading}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 21h14" />
+                </svg>
+                {downloading ? "Preparing PDF…" : "Download Menu"}
+              </button>
+            </div>
+          </aside>
+
+          <main className="menu-main">
+            {showApps ? (
+              <section id="appetizers" className="menu-section" aria-labelledby="apps-heading">
+                <h2 id="apps-heading">Anytime Appetizers</h2>
+                <div className="menu-apps-layout">
+                  <div className="menu-apps-list">
+                    {appetizers.map((a) => (
+                      <div key={a.name} className="menu-app-row">
+                        <div>
+                          <div className="menu-app-name">{a.name}</div>
+                          {a.note ? <div className="menu-note">{a.note}</div> : null}
+                        </div>
+                        <div className="menu-app-price">{money(a.price)}</div>
+                      </div>
+                    ))}
+                    {saucesHit.length ? (
+                      <div className="menu-sauces">
+                        <h3>Sauces</h3>
+                        <div className="menu-chip-row">
+                          {saucesHit.map((s) => (
+                            <span key={s} className="menu-chip menu-chip--accent">
+                              {s}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="menu-note">1 sauce per order. $.50 for each extra sauce.</p>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="menu-apps-media">
+                    <img src="/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg" alt="Saxon Tots with dipping sauce" />
+                    <img src="/assets/0ce03b506ff0cc99ab753516af698d3b.jpg" alt="Fried cheese curds" />
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            {showSpecialty ? (
+              <section id="specialty" className="menu-panel" aria-labelledby="specialty-heading">
+                <div className="menu-panel-head">
+                  <h2 id="specialty-heading">Pizza</h2>
+                </div>
+                <div className="menu-panel-hero">
+                  <img src="/assets/pizza-party-cut.jpg" alt="Fresh cut pizza ready to share" />
+                </div>
+                <div className="menu-panel-cols">
+                  {[pizzaLeft, pizzaRight].map((col, colIdx) => (
+                    <div key={colIdx} className="menu-panel-col">
+                      <div className="menu-size-labels" aria-hidden={colIdx !== 0 ? true : undefined} aria-label={colIdx === 0 ? "Pizza sizes" : undefined}>
+                        <span className="menu-size-spacer" aria-hidden="true" />
+                        <span className="menu-panel-item-prices">
+                          <span>12&quot;</span>
+                          <span>16&quot;</span>
+                        </span>
+                      </div>
+                      {col.map((p) => (
+                        <div key={p.name} className="menu-panel-item">
+                          <div className="menu-panel-item-title">
+                            <span className="menu-panel-item-name">{p.name}</span>
+                            <span className="menu-panel-item-prices">
+                              <span className="menu-panel-price">{money(p.p12)}</span>
+                              <span className="menu-panel-price">{money(p.p16)}</span>
+                            </span>
+                          </div>
+                          {p.desc || p.tag ? (
+                            <p className="menu-panel-item-desc">
+                              {p.desc || p.tag}
+                              {p.desc && p.tag ? ` · ${p.tag}` : ""}
+                            </p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {buildHit ? (
+              <section id="build" className="menu-section" aria-labelledby="build-heading">
+                <h2 id="build-heading">Build Your Own</h2>
+                {(showThinCrust || showCalzone) ? (
+                  <div className="menu-build-grid">
+                    {showThinCrust ? (
+                      <div id="thin-crust" className="menu-build-card">
+                        <div className="menu-build-media">
+                          <img src="/assets/320f5457c3952327e8ead38ee9c8524b.jpg" alt="Personal pizza with drink and chips" />
+                        </div>
+                        <div className="menu-build-body">
+                          <div className="menu-build-head">
+                            <h3>Thin Crust Pizza</h3>
+                            <div className="menu-build-sizes">
+                              <span>12&quot;</span>
+                              <span>16&quot;</span>
+                            </div>
+                          </div>
+                          <div className="menu-rows">
+                            <div className="menu-row">
+                              <span>Cheese</span>
+                              <span className="menu-row-prices">
+                                <span>$11.00</span>
+                                <span>$16.00</span>
+                              </span>
+                            </div>
+                            <div className="menu-row">
+                              <span>Extra cheese</span>
+                              <span className="menu-row-prices">
+                                <span>$1.75</span>
+                                <span>$2.50</span>
+                              </span>
+                            </div>
+                            <div className="menu-row">
+                              <span>Additional toppings</span>
+                              <span className="menu-row-prices">
+                                <span>$1.00</span>
+                                <span>$1.50</span>
+                              </span>
+                            </div>
+                          </div>
+                          <p className="menu-note">&quot;Take N Bake&quot; available for thin crust pizza except for The Everything.</p>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {showCalzone ? (
+                      <div id="calzone" className="menu-build-card">
+                        <div className="menu-build-media">
+                          <img src="/assets/35535efa90ec0e649b6e15498bdb896a.jpg" alt="Golden calzone with dipping sauces" />
+                        </div>
+                        <div className="menu-build-body">
+                          <div className="menu-build-head">
+                            <h3>Calzone</h3>
+                            <div className="menu-build-sizes">
+                              <span>12&quot;</span>
+                            </div>
+                          </div>
+                          <div className="menu-rows">
+                            <div className="menu-row">
+                              <span>Cheese</span>
+                              <span className="menu-row-price">$8.75</span>
+                            </div>
+                            <div className="menu-row">
+                              <span>Extra cheese</span>
+                              <span className="menu-row-price">$1.75</span>
+                            </div>
+                            <div className="menu-row">
+                              <span>Additional toppings</span>
+                              <span className="menu-row-price">$1.00</span>
+                            </div>
+                          </div>
+                          <p className="menu-note">Maximum of 5 toppings.</p>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {showToppings ? (
+                  <div id="toppings" className="menu-toppings">
+                    <h3>Toppings</h3>
+                    <div className="menu-chip-row">
+                      {toppingsHit.map((t) => (
+                        <span key={t} className="menu-chip">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            {showDrinks ? (
+              <section id="drinks" className="menu-panel menu-panel--drinks" aria-labelledby="drinks-heading">
+                <div className="menu-panel-head">
+                  <h2 id="drinks-heading">Drinks</h2>
+                </div>
+                <div className="menu-panel-hero">
+                  <img src="/assets/drinks-taps.jpg" alt="Beer taps and drinks at the bar" />
+                </div>
+
+                {(cansGroup || specialtiesGroup) ? (
+                  <div className="menu-panel-cols">
+                    {cansGroup ? (
+                      <div id={cansGroup.id} className="menu-panel-col">
+                        <h3 className="menu-panel-subhead">{cansGroup.title} <span className="menu-panel-count">{cansGroup.items.length}</span></h3>
+                        {cansGroup.items.map((d) => (
+                          <div key={d.name} className="menu-panel-item">
+                            <div className="menu-panel-item-title">{d.name}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div />}
+                    {specialtiesGroup ? (
+                      <div id={specialtiesGroup.id} className="menu-panel-col">
+                        <h3 className="menu-panel-subhead">{specialtiesGroup.title} <span className="menu-panel-count">{specialtiesGroup.items.length}</span></h3>
+                        {specialtiesGroup.items.map((d) => (
+                          <div key={d.name} className="menu-panel-item">
+                            <div className="menu-panel-item-title">{d.name}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div />}
+                  </div>
+                ) : null}
+
+                {bottlesGroup ? (
+                  <div id={bottlesGroup.id} className="menu-panel-block">
+                    <h3 className="menu-panel-subhead">{bottlesGroup.title} <span className="menu-panel-count">{bottlesGroup.items.length}</span></h3>
+                    <div className="menu-panel-cols">
+                      {[bottleLeft, bottleRight].map((col, colIdx) => (
+                        <div key={colIdx} className="menu-panel-col">
+                          {col.map((d) => (
+                            <div key={d.name} className="menu-panel-item">
+                              <div className="menu-panel-item-title">{d.name}</div>
+                              {d.note ? <p className="menu-panel-item-desc">({d.note})</p> : null}
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {(wineGroup || sodaGroup) ? (
+                  <div className="menu-panel-cols">
+                    {wineGroup ? (
+                      <div id={wineGroup.id} className="menu-panel-col">
+                        <h3 className="menu-panel-subhead">{wineGroup.title} <span className="menu-panel-count">{wineGroup.items.length}</span></h3>
+                        {wineGroup.items.map((d) => (
+                          <div key={d.name} className="menu-panel-item">
+                            <div className="menu-panel-item-title">{d.name}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div />}
+                    {sodaGroup ? (
+                      <div id={sodaGroup.id} className="menu-panel-col">
+                        <h3 className="menu-panel-subhead">{sodaGroup.title} <span className="menu-panel-count">{sodaGroup.items.length}</span></h3>
+                        {sodaGroup.items.map((d) => (
+                          <div key={d.name} className="menu-panel-item">
+                            <div className="menu-panel-item-title">{d.name}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div />}
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            {noResults ? (
+              <div className="menu-empty">
+                <div>Nothing matches &ldquo;{query}&rdquo;</div>
+                <button type="button" className="btn" onClick={() => setQuery("")} style={{ background: "#1a1a1a", color: "#fff" }}>
+                  Clear search
+                </button>
+              </div>
+            ) : null}
+          </main>
+        </div>
+      </div>
+
+      <section className="cta-banner" style={{backgroundImage: "url('/assets/pizza-party-cut.jpg')"}}><div className="cta-banner-inner"><h2>Hungry yet?</h2><p>Call ahead or stop by. Pizza is made from scratch, so it is worth the short&nbsp;wait.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>
+                Call 507-482-4255
+              </a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>
+                Hall Rental Details
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a></div></div></section>
     </>
   );
 }
