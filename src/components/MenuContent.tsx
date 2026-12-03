@@ -190,7 +190,7 @@ export default function MenuContent() {
       let cur = SECTION_IDS[0];
       for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < 180) cur = id;
+        if (el && el.getBoundingClientRect().top < 220) cur = id;
       }
       setActive(cur);
     };
@@ -636,6 +636,19 @@ export default function MenuContent() {
       </nav>
 
       <div className="menu-page">
+        <nav className="menu-cats-bar" aria-label="Menu categories">
+          <div className="wrap menu-cats-wrap">
+            <div className="menu-cats">
+              {[...navFood, ...navDrinks].map((n) => (
+                <a key={n.id} href={`#${n.id}`} className={`menu-cat${active === n.id ? " is-active" : ""}`}>
+                  <span>{n.label}</span>
+                  {n.count ? <span className="menu-cat-count">{n.count}</span> : null}
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
+
         <div className="menu-page-inner">
           <aside className="menu-side">
             <div className="menu-side-box">
