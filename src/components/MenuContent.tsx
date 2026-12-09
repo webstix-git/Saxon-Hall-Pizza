@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Pizza = {
   name: string;
@@ -126,6 +126,7 @@ export default function MenuContent() {
   const [query, setQuery] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [active, setActive] = useState("appetizers");
+  const catsRef = useRef<HTMLDivElement | null>(null);
 
   const q = query.trim().toLowerCase();
   const match = (s: string) => !q || s.toLowerCase().includes(q);
@@ -198,6 +199,15 @@ export default function MenuContent() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const container = catsRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector<HTMLElement>(".menu-cat.is-active");
+    if (!activeEl) return;
+    const targetLeft = activeEl.offsetLeft - (container.clientWidth - activeEl.offsetWidth) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }, [active]);
 
   const navFood = [
     showApps ? { id: "appetizers", label: "Appetizers", count: String(appetizers.length) } : null,
@@ -638,7 +648,7 @@ export default function MenuContent() {
       <div className="menu-page">
         <nav className="menu-cats-bar" aria-label="Menu categories">
           <div className="wrap menu-cats-wrap">
-            <div className="menu-cats">
+            <div className="menu-cats" ref={catsRef}>
               {[...navFood, ...navDrinks].map((n) => (
                 <a key={n.id} href={`#${n.id}`} className={`menu-cat${active === n.id ? " is-active" : ""}`}>
                   <span>{n.label}</span>
@@ -730,7 +740,7 @@ export default function MenuContent() {
                             </span>
                           ))}
                         </div>
-                        <p className="menu-note">1 sauce per order. $.50 for each extra sauce.</p>
+                        <p className="menu-note" style={{ fontWeight: 700, color: "#1c1c1c" }}>1 sauce per order. $.50 for each extra sauce.</p>
                       </div>
                     ) : null}
                   </div>
