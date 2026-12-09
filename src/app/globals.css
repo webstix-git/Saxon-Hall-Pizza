@@ -359,10 +359,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .menu-apps-media{grid-template-columns:1fr 1fr;display:grid}
   .menu-apps-media img,.menu-apps-media img:last-child{aspect-ratio:1}
   .menu-size-labels{position:sticky;top:160px;z-index:20;background:transparent;padding:0;border-bottom:0;pointer-events:none}
-  .menu-size-labels .menu-panel-item-prices{background:#ffffff;padding:6px 12px;margin-right:22px;border-bottom:1px solid #e8e0cc;pointer-events:auto}
+  .menu-size-labels .menu-panel-item-prices{background:#faf6ea;padding:6px 12px;margin-right:22px;border-radius:0 0 10px 10px;border-bottom:1px solid #e4dcc3;pointer-events:auto}
   .menu-size-labels .menu-panel-item-prices span:last-child{min-width:auto;width:auto}
   .menu-build-head{display:contents}
-  .menu-build-sizes,#calzone .menu-build-sizes{position:sticky;top:160px;z-index:20;justify-self:end;background:#ffffff;padding:6px 12px;margin-right:22px;border-bottom:1px solid #e8e0cc}
+  .menu-build-sizes,#calzone .menu-build-sizes{position:sticky;top:160px;z-index:20;justify-self:end;background:#faf6ea;padding:6px 12px;margin-right:22px;border-radius:0 0 10px 10px;border-bottom:1px solid #e4dcc3}
   .menu-build-sizes span:last-child,#calzone .menu-build-sizes span:last-child{min-width:auto;width:auto}
   #specialty,#thin-crust,#calzone,#toppings,#appetizers,#drinks,#drinks-cans,#drinks-specialties,#drinks-bottles,#drinks-wine,#drinks-soda{scroll-margin-top:170px}
 }
