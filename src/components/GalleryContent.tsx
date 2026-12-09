@@ -43,7 +43,6 @@ const ITEMS: GalleryItem[] = [
   { cat: "drinks", src: "/assets/drinks-growler.jpg", alt: "Saxon Hall branded growler on the bar" },
   { cat: "drinks", src: "/assets/drinks-pink-cup.jpg", alt: "Pink specialty drink in a Saxon Hall cup" },
   { cat: "drinks", src: "/assets/drink-bloody-mary.jpg", alt: "Bloody Mary with celery and a loaded garnish skewer" },
-  { cat: "drinks", src: "/assets/drink-root-beer-float.jpg", alt: "Root beer float with vanilla ice cream and a cherry" },
   { cat: "drinks", src: "/assets/drink-spring-grove-sodas.jpg", alt: "Spring Grove sodas, mason jars, and a pizza box" },
   { cat: "drinks", src: "/assets/drink-to-go-carrier.jpg", alt: "To-go drink carrier with cocktails and mini vodka bottles" },
   { cat: "drinks", src: "/assets/drink-orange-cup-pineapple.jpg", alt: "Drink in an orange Saxon Hall cup with pineapple garnish" },
