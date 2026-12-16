@@ -63,8 +63,8 @@ export default function SiteHeader() {
   return (
     <header className={`site-header${open ? " nav-open" : ""}`}>
       <div className="header-inner">
-        <Link href="/" aria-label="Saxon Hall Pizza, home" className="header-logo">
-          <img className="logo-img" src="/assets/ea8621f50989a38c349a9c854bc7b0b8.png" alt="Saxon Hall Pizza and Pub logo" />
+        <Link href="/" aria-label="Saxon Hall Pizza & Pub, home" className="header-logo">
+          <img className="logo-img" src="/assets/ea8621f50989a38c349a9c854bc7b0b8.png" alt="Saxon Hall Pizza & Pub logo" />
         </Link>
 
         <nav className="header-nav-desktop" aria-label="Main">

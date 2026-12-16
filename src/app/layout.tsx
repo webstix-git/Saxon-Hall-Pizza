@@ -3,7 +3,7 @@ import "./globals.css";
 import ScrollToTop from "@/components/ScrollToTop";
 
 export const metadata: Metadata = {
-  title: "Saxon Hall Pizza",
+  title: "Saxon Hall Pizza & Pub",
   description: "Made from scratch pizza, cold drinks, and private events in Brownsville, MN.",
   icons: {
     icon: [

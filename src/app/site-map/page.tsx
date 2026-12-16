@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Site Map | Saxon Hall Pizza",
+  title: "Site Map | Saxon Hall Pizza & Pub",
 };
 
 const pages = [

@@ -235,7 +235,7 @@ export default function ContactContent() {
               </aside>
               <div style={{ flex: "1 1 auto", minHeight: "180px", overflow: "hidden", borderRadius: "22px", boxShadow: "0 0 0 1px #e4dcc3", background: "#ffffff", display: "flex", flexDirection: "column" }}>
                 <iframe
-                  title="Map of Saxon Hall Pizza at 702 Main St, Brownsville, MN"
+                  title="Map of Saxon Hall Pizza & Pub at 702 Main St, Brownsville, MN"
                   src="https://www.google.com/maps?q=Saxon+Hall+Pizza+702+Main+St+Brownsville+MN+55919&output=embed"
                   width="100%"
                   height="100%"

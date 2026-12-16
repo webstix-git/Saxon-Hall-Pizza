@@ -18,77 +18,158 @@ const splitTwo = <T,>(arr: T[]): [T[], T[]] => {
   return [arr.slice(0, mid), arr.slice(mid)];
 };
 
+const SEARCH_STOP_WORDS = new Set(["and", "the", "of", "with", "a"]);
+
+const normalizeSearch = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['’‘`´]/g, "")
+    .replace(/&/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\blite\b/g, "light")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const compactQueryMatch = (qCompact: string, hayWords: string[]) => {
+  if (qCompact.length < 2) return false;
+  for (let i = 0; i < hayWords.length; i += 1) {
+    let joined = "";
+    for (let j = i; j < hayWords.length; j += 1) {
+      joined += hayWords[j];
+      if (joined === qCompact || (qCompact.length >= 3 && joined.startsWith(qCompact))) return true;
+      if (joined.length >= qCompact.length) break;
+    }
+  }
+  return false;
+};
+
+const tokenMatchesHay = (token: string, hay: string, hayWords: string[]) => {
+  if (token.length <= 2) {
+    return hayWords.some((word) => word === token || word.startsWith(token));
+  }
+  return hayWords.some((word) => word === token || word.startsWith(token) || word.includes(token)) || hay.includes(token);
+};
+
+const matchesMenuQuery = (query: string, ...parts: Array<string | undefined>) => {
+  const nq = normalizeSearch(query);
+  if (!nq) return true;
+  const hay = normalizeSearch(parts.filter(Boolean).join(" "));
+  if (!hay) return false;
+  const hayWords = hay.split(" ").filter(Boolean);
+  if (hay.includes(nq) && (nq.includes(" ") || nq.length >= 3 || hayWords.includes(nq))) return true;
+  const qCompact = nq.replace(/ /g, "");
+  if (compactQueryMatch(qCompact, hayWords)) return true;
+  const tokens = nq.split(" ").filter((token) => token && !SEARCH_STOP_WORDS.has(token));
+  const queryTokens = tokens.length ? tokens : nq.split(" ").filter(Boolean);
+  return queryTokens.every((token) => tokenMatchesHay(token, hay, hayWords));
+};
+
 const PIZZAS: Pizza[] = [
-  { name: "Garlic Cheese Pizza w/ Sauce", desc: "", p12: 12.5, p16: 18 },
-  { name: "Bacon Cheeseburger", desc: "Homemade Italian sauce, hamburger, bacon, onion, pickles, and tomato", p12: 16, p16: 24 },
-  { name: "Meat Lover", desc: "Pepperoni, sausage, Canadian bacon, bacon, hamburger, and kielbasa", p12: 16.5, p16: 24.5 },
-  { name: "Deluxe", desc: "Sausage, pepperoni, mushrooms, onions, green peppers, and black olives", p12: 16.25, p16: 23.75 },
-  { name: "Saxon Supreme", desc: "Pepperoni, onion, peppers, tomato & pineapple", p12: 15.25, p16: 22.75 },
-  { name: "BBQ Chicken", desc: "BBQ sauce base, chicken, bacon & onion", p12: 13.75, p16: 20.5 },
-  { name: "Chicken Alfredo", desc: "Alfredo base, chicken, bacon, red pepper and mushroom", p12: 14.75, p16: 21.5 },
-  { name: "The Everything", desc: "All 18 toppings!!!", p12: 29.5, p16: 39.75, tag: "All 18 toppings" },
-  { name: "Veggie", desc: "Onion, peppers, mushrooms, black olives, green olives & tomatoes", p12: 15.75, p16: 23.5, tag: "Meatless" },
-  { name: "Hawaiian", desc: "Canadian bacon, red pepper & pineapple", p12: 14, p16: 20.25 },
-  { name: "German Sherman", desc: "Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top", p12: 17.75, p16: 26.75 },
-  { name: "Taco Pizza", desc: "Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips", p12: 17.25, p16: 26 },
-  { name: "Seafood Pizza", desc: "", p12: 17, p16: 27 },
-  { name: "Chicken Bacon Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 16.25, p16: 23.5 },
-  { name: "Mediterranean", desc: "Chicken, onion, tomatoes, bacon, black olives", p12: 16.25, p16: 23.5 },
+  { name: "Garlic Cheese Pizza w/ Sauce", desc: "", p12: 14, p16: 19.5 },
+  { name: "Bacon Cheeseburger", desc: "Homemade Italian sauce, hamburger, bacon, onion, pickles, and tomato", p12: 17.5, p16: 25.5 },
+  { name: "Meat Lover", desc: "Pepperoni, sausage, Canadian bacon, bacon, hamburger, and kielbasa", p12: 18.75, p16: 27.5 },
+  { name: "Deluxe", desc: "Sausage, pepperoni, mushrooms, onions, green peppers, and black olives", p12: 17.25, p16: 24.75 },
+  { name: "Saxon Supreme", desc: "Pepperoni, onion, peppers, tomato & pineapple", p12: 16.25, p16: 23.75 },
+  { name: "BBQ Chicken", desc: "BBQ sauce base, chicken, bacon & onion", p12: 14.75, p16: 21.5 },
+  { name: "Chicken Alfredo", desc: "Alfredo base, chicken, bacon, red pepper and mushroom", p12: 16.5, p16: 23.75 },
+  { name: "The Everything", desc: "All 18 toppings!!!", p12: 32.75, p16: 43.5 },
+  { name: "Veggie", desc: "Onion, peppers, mushrooms, black olives, green olives & tomatoes", p12: 16.5, p16: 24.25, tag: "Meatless" },
+  { name: "Hawaiian", desc: "Canadian bacon, red pepper & pineapple", p12: 15, p16: 21.25 },
+  { name: "German Sherman", desc: "Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top", p12: 18.75, p16: 27.75 },
+  { name: "Taco Pizza", desc: "Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips", p12: 18.5, p16: 27 },
+  { name: "Seafood Pizza", desc: "Garlic butter, crab, shrimp, onion & red peppers", p12: 18.5, p16: 26.5 },
+  { name: "Chicken Bacon Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 17.25, p16: 24.5 },
+  { name: "Mediterranean", desc: "Chicken, onion, tomatoes, bacon, black olives", p12: 17.25, p16: 24.5 },
 ];
 
 const TOPPINGS = [
   "Homemade Italian Sausage", "Pepperoni", "Hamburger", "Canadian Bacon", "Bacon", "Chicken", "Kielbasa",
-  "Onions", "Red Peppers", "Green Peppers", "Green or Black Olives", "Mushrooms", "Pineapple", "Sauerkraut",
+  "Onions", "Red Peppers", "Green Peppers", "Green Olives", "Black Olives", "Mushrooms", "Pineapple", "Sauerkraut",
   "Tomatoes", "Pickles", "Jalapeños",
 ];
 
-type DrinkItem = { name: string; note?: string };
-type DrinkGroup = { id: string; title: string; items: DrinkItem[] };
+type DrinkItem = { name: string; note?: string; featured?: boolean; img?: string };
+type DrinkGroup = { id: string; title: string; column: "left" | "right"; items: DrinkItem[] };
 
 const DRINK_GROUPS: DrinkGroup[] = [
   {
-    id: "drinks-cans",
-    title: "Cans",
+    id: "drinks-tap",
+    title: "Tap",
+    column: "left",
+    items: ["Michelob Ultra", "Kona Big Wave", "Schell's Amber", "Surly Furious", "Shiner Bock"].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-lagers-bottles",
+    title: "American Lagers Bottles",
+    column: "left",
     items: [
-      "Bud Light", "Budweiser", "Busch Light", "Busch NA", "Goose Island IPA", "Goose 312", "Bud Light Chelada",
-      "Bud Light Seltzer Black Cherry", "Export Light", "Keystone Light", "Miller Light", "Miller 64", "Hamm's",
-      "Coors Light", "Old Milwaukee", "PBR", "Down Town Brown",
+      "Michelob Golden Light", "Michelob Ultra", "Busch Light", "Rolling Rock", "Stella Artois", "Honey Weiss",
+      "Grain Belt Premium", "Grain Belt Nordeast", "Coors Lite", "Coor's Banquet", "Miller High Life", "Blue Moon",
+      "Summit Pale Ale", "Sam Adams Boston Lager",
     ].map((name) => ({ name })),
   },
   {
-    id: "drinks-bottles",
-    title: "Bottles",
+    id: "drinks-lagers-cans",
+    title: "American Lagers Cans",
+    column: "left",
     items: [
-      "Michelob Golden Light", "Michelob Ultra", "Bud Select 55", "Bud Light Lime", "Heineken", "Rolling Rock",
-      "Stella Artois", "Stella Cidre", "Corona", "Corona Light", "St. Pauli Girl", "Beck's", "Guinness",
-      "Honey Weiss", "Leinenkugel's Original", "Grain Belt Premium", "Grain Belt Nordeast", "Coors Original",
-      "Miller High Life", "Miller High Life Light", "Downtown Brown", "Blue Moon", "Newcastle", "Pilsner Urquell",
-      "Redd's Apple Ale", "Angry Orchard", "Sam Adams Boston Lager",
-      { name: "Pearl Street Brewery", note: "Shitty Light, Linalool, Me Myself and IPA, and seasonals" },
+      "Bud Light", "Budweiser", "Bud Select 55", "Busch Light", "Goose Island IPA", "Bud Light Chelada",
+      "Export Light", "Keystone Light", "Miller Light", "Miller Extra Light", "Hamms", "Coors Light",
+      "Old Milwaukee", "PBR", "Down Town Brown",
+      { name: "Pearl Street Seasonals", note: "Ask Server" },
     ].map((d) => (typeof d === "string" ? { name: d } : d)),
   },
   {
-    id: "drinks-specialties",
-    title: "Specialties",
+    id: "drinks-na-beer",
+    title: "Non-Alcoholic Beer",
+    column: "left",
+    items: ["Bud Zero", "Michelob Ultra Zero", "Busch NA", "Coors Edge"].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-import",
+    title: "Import Beer",
+    column: "left",
+    items: ["Corona", "Corona Light", "Modelo", "Heineken", "Guinness", "Pilsner Urquell"].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-cocktails",
+    title: "Canned Cocktails",
+    column: "right",
     items: [
-      "Mike's Hard Lemonade", "Mike's Hard Cranberry", "Mike's Hard Strawberry", "Mike's Hard Blackberry",
-      "Henry's Hard Grape", "Henry's Hard Orange Soda", "White Claw Variety", "High Noon Varieties",
-      "Twisted Tea Varieties", "Gluten Free Beer Variety",
-    ].map((name) => ({ name })),
+      "Carbliss Black Cherry", "Carbliss Black Raspberry", "Carbliss Cranberry", "Carbliss Margarita",
+      "Carbliss Pineapple", "Carbliss Blood Orange",
+      { name: "Nutrl Variety", note: "Ask Server" },
+    ].map((d) => (typeof d === "string" ? { name: d } : d)),
   },
   {
     id: "drinks-wine",
     title: "Wine",
+    column: "right",
     items: ["Merlot", "Cabernet", "Pinot Grigio", "White Zinfandel", "Chardonnay", "Moscato", "Riesling"].map((name) => ({ name })),
+  },
+  {
+    id: "drinks-specialties",
+    title: "Specialties & Ciders",
+    column: "right",
+    items: [
+      "Redd's Apple Ale", "Angry Orchard", "Mikes Hard Lemonade", "White Claw", "High Noon Grape", "Twisted Tea",
+    ].map((name) => ({ name })),
   },
   {
     id: "drinks-soda",
     title: "Soda",
+    column: "right",
     items: [
       "Pepsi", "Diet Pepsi", "Mountain Dew", "Diet Mountain Dew", "Diet A&W", "Dr. Pepper", "Coke", "Diet Coke",
-      "Diet Caffeine Free Coke", "7-Up", "Diet 7-Up", "Lemonade", "Spring Grove Variety", "1919 Root Beer On Tap",
-      "Ginger Ale", "Iced Tea Variety",
-    ].map((name) => ({ name })),
+      "7-Up", "Diet 7-Up", "Sprite", "Cream Soda", "Lemonade", "Spring Grove Variety", "1919 Root Beer On Tap",
+      "Ginger Ale", "Iced Tea",
+    ].map((name) => ({
+      name,
+      featured: name === "1919 Root Beer On Tap",
+      img: name === "1919 Root Beer On Tap" ? "/assets/1919-root-beer.png" : undefined,
+    })),
   },
 ];
 
@@ -112,6 +193,50 @@ const SAUCES = [
   "Honey Mustard", "Chipotle Mayo", "Jalapeño Ranch", "Chipotle Ranch",
 ];
 
+const DRINK_GROUP_ALIASES: Record<string, string[]> = {
+  "drinks-tap": ["beer", "beers", "draft", "on tap", "tap beer"],
+  "drinks-lagers-bottles": ["beer", "beers", "lager", "lagers", "bottle", "bottles"],
+  "drinks-lagers-cans": ["beer", "beers", "lager", "lagers", "can", "cans"],
+  "drinks-na-beer": ["beer", "beers", "na", "non alcoholic", "nonalcoholic"],
+  "drinks-import": ["beer", "beers", "import", "imported"],
+  "drinks-cocktails": ["cocktail", "cocktails"],
+  "drinks-wine": ["wine", "wines"],
+  "drinks-specialties": ["cider", "ciders", "seltzer", "specialty drink"],
+  "drinks-soda": ["soda", "pop", "soft drink", "soft drinks"],
+};
+
+const DRINK_ITEM_ALIASES: Record<string, string[]> = {
+  "1919 Root Beer On Tap": ["1919", "root beer", "rootbeer", "featured"],
+  "Diet A&W": ["aw", "a and w", "root beer", "rootbeer"],
+  "7-Up": ["7up", "seven up"],
+  "Diet 7-Up": ["7up", "seven up"],
+  "Dr. Pepper": ["dr pepper", "doctor pepper"],
+  "Pearl Street Seasonals": ["seasonal", "ask server"],
+  "Nutrl Variety": ["nutrl", "ask server"],
+};
+
+const APPETIZER_ALIASES: Record<string, string[]> = {
+  "Top of the Rock Crab Rangoon's": ["rangoon", "rangoons", "crab rangoon", "crab rangoons"],
+  "Pound of Wings": ["wings", "wing"],
+  "Jalapeño Poppers": ["jalapeno", "popper", "poppers"],
+  "Jumbo Saxon Tots": ["tots", "tot"],
+  "White Cheddar Curds": ["curds", "cheese curds"],
+  "Chicken Tender Strips": ["tenders", "chicken tenders", "strips"],
+};
+
+const TOPPING_ALIASES: Record<string, string[]> = {
+  Jalapeños: ["jalapeno", "jalapenos"],
+  "Green Olives": ["olive", "olives"],
+  "Black Olives": ["olive", "olives"],
+  "Red Peppers": ["pepper", "peppers"],
+  "Green Peppers": ["pepper", "peppers"],
+};
+
+const SAUCE_ALIASES: Record<string, string[]> = {
+  "Jalapeño Ranch": ["jalapeno", "jalapeno ranch"],
+  BBQ: ["barbecue", "barbeque"],
+};
+
 const SECTION_IDS = [
   "appetizers",
   "specialty",
@@ -128,49 +253,99 @@ export default function MenuContent() {
   const [active, setActive] = useState("appetizers");
   const catsRef = useRef<HTMLDivElement | null>(null);
 
-  const q = query.trim().toLowerCase();
-  const match = (s: string) => !q || s.toLowerCase().includes(q);
-  const matchAny = (...parts: string[]) => match(parts.filter(Boolean).join(" "));
+  const q = query.trim();
+  const matches = (...parts: Array<string | undefined>) => matchesMenuQuery(q, ...parts);
 
   const pizzas = useMemo(
-    () => PIZZAS.filter((p) => matchAny(p.name, p.desc, p.tag || "", "pizza", "specialty pizzas")),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () =>
+      PIZZAS.filter((p) =>
+        matchesMenuQuery(
+          q,
+          p.name,
+          p.desc,
+          p.tag || "",
+          money(p.p12),
+          money(p.p16),
+          '12"',
+          '16"',
+          "12 inch",
+          "16 inch",
+          "pizza",
+          "specialty pizzas"
+        )
+      ),
     [q]
   );
 
   const drinkGroups = useMemo(() => {
     return DRINK_GROUPS.map((g) => {
-      const groupHit = matchAny(g.title, "drink", "drinks", "bar");
+      const groupHit = matchesMenuQuery(q, g.title, "drink", "drinks", "bar", ...(DRINK_GROUP_ALIASES[g.id] || []));
       const items = groupHit
         ? g.items
-        : g.items.filter((d) => matchAny(d.name, d.note || ""));
+        : g.items.filter((d) => matchesMenuQuery(q, d.name, d.note || "", ...(DRINK_ITEM_ALIASES[d.name] || [])));
       return { ...g, items };
     }).filter((g) => g.items.length > 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  const drinkById = (id: string) => drinkGroups.find((g) => g.id === id);
-
   const appetizers = useMemo(
-    () => APPETIZERS.filter((a) => matchAny(a.name, a.note || "", "appetizer", "appetizers", "apps", "anytime")),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () =>
+      APPETIZERS.filter((a) =>
+        matchesMenuQuery(
+          q,
+          a.name,
+          a.note || "",
+          money(a.price),
+          "appetizer",
+          "appetizers",
+          "apps",
+          "anytime",
+          ...(APPETIZER_ALIASES[a.name] || [])
+        )
+      ),
     [q]
   );
 
   const saucesHit = useMemo(
-    () => SAUCES.filter((s) => matchAny(s, "sauce", "sauces")),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () =>
+      SAUCES.filter((s) =>
+        matchesMenuQuery(q, s, "sauce", "sauces", "appetizer", "appetizers", "apps", "anytime", ...(SAUCE_ALIASES[s] || []))
+      ),
     [q]
   );
 
   const toppingsHit = useMemo(
-    () => TOPPINGS.filter((t) => matchAny(t, "topping", "toppings")),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => TOPPINGS.filter((t) => matchesMenuQuery(q, t, "topping", "toppings", "build your own pizza", ...(TOPPING_ALIASES[t] || []))),
     [q]
   );
 
-  const showThinCrust = !q || matchAny("thin crust", "cheese", "extra cheese", "take n bake", "build your own", "pizza");
-  const showCalzone = !q || matchAny("calzone", "build your own");
+  const showThinCrust =
+    !q ||
+    matches(
+      "thin crust pizza cheese extra cheese additional toppings take n bake take and bake build your own build your own pizza",
+      '8"',
+      '12"',
+      '16"',
+      "8 inch",
+      "12 inch",
+      "16 inch",
+      "$8.00",
+      "$13.00",
+      "$17.00",
+      "$0.50",
+      "$1.50",
+      "$1.75",
+      "$2.50"
+    );
+  const showCalzone =
+    !q ||
+    matches(
+      "calzone cheese extra cheese additional toppings build your own build your own pizza maximum of 5 toppings",
+      '12"',
+      "12 inch",
+      "$10.75",
+      "$1.75",
+      "$1.00"
+    );
   const showToppings = toppingsHit.length > 0;
   const buildHit = showThinCrust || showCalzone || showToppings;
 
@@ -179,12 +354,8 @@ export default function MenuContent() {
   const showDrinks = drinkGroups.length > 0;
   const noResults = !showSpecialty && !buildHit && !showApps && !showDrinks;
   const [pizzaLeft, pizzaRight] = splitTwo(pizzas);
-  const cansGroup = drinkById("drinks-cans");
-  const specialtiesGroup = drinkById("drinks-specialties");
-  const bottlesGroup = drinkById("drinks-bottles");
-  const wineGroup = drinkById("drinks-wine");
-  const sodaGroup = drinkById("drinks-soda");
-  const [bottleLeft, bottleRight] = splitTwo(bottlesGroup?.items || []);
+  const leftDrinkGroups = drinkGroups.filter((g) => g.column === "left");
+  const rightDrinkGroups = drinkGroups.filter((g) => g.column === "right");
 
   useEffect(() => {
     const onScroll = () => {
@@ -210,8 +381,8 @@ export default function MenuContent() {
   }, [active]);
 
   const navFood = [
-    showApps ? { id: "appetizers", label: "Appetizers", count: String(appetizers.length) } : null,
-    showSpecialty ? { id: "specialty", label: "Pizza", count: String(pizzas.length) } : null,
+    showApps ? { id: "appetizers", label: "Appetizers", count: String(appetizers.length || saucesHit.length) } : null,
+    showSpecialty ? { id: "specialty", label: "Specialty Pizzas", count: String(pizzas.length) } : null,
     showThinCrust ? { id: "thin-crust", label: "Thin Crust Pizza", count: "" } : null,
     showCalzone ? { id: "calzone", label: "Calzone", count: "" } : null,
     showToppings ? { id: "toppings", label: "Toppings", count: String(toppingsHit.length) } : null,
@@ -256,7 +427,7 @@ export default function MenuContent() {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Saxon Hall Pizza Menu</title>
+<title>Saxon Hall Pizza & Pub Menu</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; }
@@ -500,22 +671,22 @@ export default function MenuContent() {
 
         <section class="box">
           <div class="box-head">
-            <h2>Build Your Own</h2>
+            <h2>Build Your Own Pizza</h2>
             <span class="hint">Scratch-made dough</span>
           </div>
           <div class="build-grid">
             <div class="build-card">
               <h3>Thin Crust Pizza</h3>
-              <div class="size-row"><span>12"</span><span>16"</span></div>
-              <div class="build-row"><span>Cheese</span><span class="prices"><span>$11.00</span><span>$16.00</span></span></div>
-              <div class="build-row"><span>Extra cheese</span><span class="prices"><span>$1.75</span><span>$2.50</span></span></div>
-              <div class="build-row"><span>Additional toppings</span><span class="prices"><span>$1.00</span><span>$1.50</span></span></div>
+              <div class="size-row"><span>8"</span><span>12"</span><span>16"</span></div>
+              <div class="build-row"><span>Cheese</span><span class="prices"><span>$8.00</span><span>$13.00</span><span>$17.00</span></span></div>
+              <div class="build-row"><span>Extra cheese</span><span class="prices"><span>—</span><span>$1.75</span><span>$2.50</span></span></div>
+              <div class="build-row"><span>Additional toppings</span><span class="prices"><span>$0.50</span><span>$1.50</span><span>$1.50</span></span></div>
               <div class="note">"Take N Bake" available except The Everything.</div>
             </div>
             <div class="build-card">
               <h3>Calzone</h3>
               <div class="size-row"><span>12"</span></div>
-              <div class="build-row"><span>Cheese</span><span class="price">$8.75</span></div>
+              <div class="build-row"><span>Cheese</span><span class="price">$10.75</span></div>
               <div class="build-row"><span>Extra cheese</span><span class="price">$1.75</span></div>
               <div class="build-row"><span>Additional toppings</span><span class="price">$1.00</span></div>
               <div class="note">Maximum of 5 toppings.</div>
@@ -531,13 +702,13 @@ export default function MenuContent() {
       <div class="col">
         <div class="brand">
           <div class="brand-mark">Saxon Hall<br />Pizza &amp; Pub</div>
-          <div class="brand-sub">19 Years · Brownsville, MN</div>
+          <div class="brand-sub">Over 20 Years · Brownsville, MN</div>
           <div class="brand-pill">Homemade dough, sauce &amp; sausage</div>
         </div>
 
         <section class="box">
           <div class="box-head">
-            <h2>Specialty Pizza</h2>
+            <h2>Specialty Pizzas</h2>
             <span class="hint">12" &amp; 16"</span>
           </div>
           <div class="size-row"><span>12"</span><span>16"</span></div>
@@ -560,7 +731,7 @@ export default function MenuContent() {
       <span>saxonhallpizza.com</span>
       <span>Carry-out available</span>
     </div>
-    <div class="foot-note">Prices subject to change. Ask about current specials, bingo, and meat raffles.</div>
+    <div class="foot-note">*plus tax &nbsp; *party of 8 or more 20% gratuity added &nbsp; *reservations for 8 or more</div>
   </div>
 </body>
 </html>`;
@@ -717,37 +888,43 @@ export default function MenuContent() {
 
           <main className="menu-main">
             {showApps ? (
-              <section id="appetizers" className="menu-section" aria-labelledby="apps-heading">
-                <h2 id="apps-heading">Anytime Appetizers</h2>
+              <section id="appetizers" className="menu-panel" aria-labelledby="apps-heading">
+                <div className="menu-panel-head">
+                  <h2 id="apps-heading">Anytime Appetizers</h2>
+                </div>
                 <div className="menu-apps-layout">
-                  <div className="menu-apps-list">
-                    {appetizers.map((a) => (
-                      <div key={a.name} className="menu-app-row">
-                        <div>
-                          <div className="menu-app-name">{a.name}</div>
-                          {a.note ? <div className="menu-note">{a.note}</div> : null}
-                        </div>
-                        <div className="menu-app-price">{money(a.price)}</div>
+                  {appetizers.length ? (
+                    <>
+                      <div className="menu-apps-list">
+                        {appetizers.map((a) => (
+                          <div key={a.name} className="menu-app-row">
+                            <div>
+                              <div className="menu-app-name">{a.name}</div>
+                              {a.note ? <div className="menu-note">{a.note}</div> : null}
+                            </div>
+                            <div className="menu-app-price">{money(a.price)}</div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                    {saucesHit.length ? (
-                      <div className="menu-sauces">
-                        <h3>Sauces</h3>
-                        <div className="menu-chip-row">
-                          {saucesHit.map((s) => (
-                            <span key={s} className="menu-chip menu-chip--accent">
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                        <p className="menu-note" style={{ fontWeight: 700, color: "#1c1c1c" }}>1 sauce per order. $.50 for each extra sauce.</p>
+                      <div className="menu-apps-media">
+                        <img src="/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg" alt="Saxon Tots with dipping sauce" />
+                        <img src="/assets/0ce03b506ff0cc99ab753516af698d3b.jpg" alt="Fried cheese curds" />
                       </div>
-                    ) : null}
-                  </div>
-                  <div className="menu-apps-media">
-                    <img src="/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg" alt="Saxon Tots with dipping sauce" />
-                    <img src="/assets/0ce03b506ff0cc99ab753516af698d3b.jpg" alt="Fried cheese curds" />
-                  </div>
+                    </>
+                  ) : null}
+                  {saucesHit.length ? (
+                    <div className="menu-sauces">
+                      <h3 className="menu-panel-subhead">Sauces</h3>
+                      <div className="menu-chip-row">
+                        {saucesHit.map((s) => (
+                          <span key={s} className="menu-chip menu-chip--accent">
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="menu-note" style={{ fontWeight: 700, color: "#1c1c1c" }}>1 sauce per order. $.50 for each extra sauce.</p>
+                    </div>
+                  ) : null}
                 </div>
               </section>
             ) : null}
@@ -755,7 +932,7 @@ export default function MenuContent() {
             {showSpecialty ? (
               <section id="specialty" className="menu-panel" aria-labelledby="specialty-heading">
                 <div className="menu-panel-head">
-                  <h2 id="specialty-heading">Pizza</h2>
+                  <h2 id="specialty-heading">Specialty Pizzas</h2>
                 </div>
                 <div className="menu-panel-hero">
                   <img src="/assets/pizza-party-cut.jpg" alt="Fresh cut pizza ready to share" />
@@ -795,7 +972,7 @@ export default function MenuContent() {
 
             {buildHit ? (
               <section id="build" className="menu-section" aria-labelledby="build-heading">
-                <h2 id="build-heading">Build Your Own</h2>
+                <h2 id="build-heading">Build Your Own Pizza</h2>
                 {(showThinCrust || showCalzone) ? (
                   <div className="menu-build-grid">
                     {showThinCrust ? (
@@ -807,6 +984,7 @@ export default function MenuContent() {
                           <div className="menu-build-head">
                             <h3>Thin Crust Pizza</h3>
                             <div className="menu-build-sizes">
+                              <span>8&quot;</span>
                               <span>12&quot;</span>
                               <span>16&quot;</span>
                             </div>
@@ -815,13 +993,15 @@ export default function MenuContent() {
                             <div className="menu-row">
                               <span>Cheese</span>
                               <span className="menu-row-prices">
-                                <span>$11.00</span>
-                                <span>$16.00</span>
+                                <span>$8.00</span>
+                                <span>$13.00</span>
+                                <span>$17.00</span>
                               </span>
                             </div>
                             <div className="menu-row">
                               <span>Extra cheese</span>
                               <span className="menu-row-prices">
+                                <span>—</span>
                                 <span>$1.75</span>
                                 <span>$2.50</span>
                               </span>
@@ -829,7 +1009,8 @@ export default function MenuContent() {
                             <div className="menu-row">
                               <span>Additional toppings</span>
                               <span className="menu-row-prices">
-                                <span>$1.00</span>
+                                <span>$0.50</span>
+                                <span>$1.50</span>
                                 <span>$1.50</span>
                               </span>
                             </div>
@@ -854,7 +1035,7 @@ export default function MenuContent() {
                           <div className="menu-rows">
                             <div className="menu-row">
                               <span>Cheese</span>
-                              <span className="menu-row-price">$8.75</span>
+                              <span className="menu-row-price">$10.75</span>
                             </div>
                             <div className="menu-row">
                               <span>Extra cheese</span>
@@ -892,78 +1073,32 @@ export default function MenuContent() {
                 <div className="menu-panel-head">
                   <h2 id="drinks-heading">Drinks</h2>
                 </div>
-                <div className="menu-panel-hero">
-                  <img src="/assets/drinks-taps.jpg" alt="Beer taps and drinks at the bar" />
-                </div>
-
-                {(cansGroup || specialtiesGroup) ? (
-                  <div className="menu-panel-cols">
-                    {cansGroup ? (
-                      <div id={cansGroup.id} className="menu-panel-col">
-                        <h3 className="menu-panel-subhead">{cansGroup.title} <span className="menu-panel-count">{cansGroup.items.length}</span></h3>
-                        {cansGroup.items.map((d) => (
-                          <div key={d.name} className="menu-panel-item">
-                            <div className="menu-panel-item-title">{d.name}</div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : <div />}
-                    {specialtiesGroup ? (
-                      <div id={specialtiesGroup.id} className="menu-panel-col">
-                        <h3 className="menu-panel-subhead">{specialtiesGroup.title} <span className="menu-panel-count">{specialtiesGroup.items.length}</span></h3>
-                        {specialtiesGroup.items.map((d) => (
-                          <div key={d.name} className="menu-panel-item">
-                            <div className="menu-panel-item-title">{d.name}</div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : <div />}
-                  </div>
-                ) : null}
-
-                {bottlesGroup ? (
-                  <div id={bottlesGroup.id} className="menu-panel-block">
-                    <h3 className="menu-panel-subhead">{bottlesGroup.title} <span className="menu-panel-count">{bottlesGroup.items.length}</span></h3>
-                    <div className="menu-panel-cols">
-                      {[bottleLeft, bottleRight].map((col, colIdx) => (
-                        <div key={colIdx} className="menu-panel-col">
-                          {col.map((d) => (
-                            <div key={d.name} className="menu-panel-item">
-                              <div className="menu-panel-item-title">{d.name}</div>
-                              {d.note ? <p className="menu-panel-item-desc">({d.note})</p> : null}
+                <div className="menu-drinks-cols">
+                  {[leftDrinkGroups, rightDrinkGroups].map((column, colIdx) => (
+                    <div key={colIdx} className="menu-drinks-col">
+                      {column.map((group) => (
+                        <div key={group.id} id={group.id} className="menu-drinks-group">
+                          <h3 className="menu-panel-subhead">{group.title}</h3>
+                          {group.items.map((d) => (
+                            <div key={d.name} className={`menu-panel-item${d.featured ? " is-featured" : ""}`}>
+                              {d.featured ? <span className="menu-drinks-featured-badge">Featured</span> : null}
+                              {d.img ? <img className="menu-drinks-featured-img" src={d.img} alt="1919 Root Beer" /> : null}
+                              <div className="menu-panel-item-title">
+                                {d.name}
+                                {d.note ? <span className="menu-drinks-note"> &ldquo;{d.note}&rdquo;</span> : null}
+                              </div>
                             </div>
                           ))}
                         </div>
                       ))}
                     </div>
-                  </div>
-                ) : null}
-
-                {(wineGroup || sodaGroup) ? (
-                  <div className="menu-panel-cols">
-                    {wineGroup ? (
-                      <div id={wineGroup.id} className="menu-panel-col">
-                        <h3 className="menu-panel-subhead">{wineGroup.title} <span className="menu-panel-count">{wineGroup.items.length}</span></h3>
-                        {wineGroup.items.map((d) => (
-                          <div key={d.name} className="menu-panel-item">
-                            <div className="menu-panel-item-title">{d.name}</div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : <div />}
-                    {sodaGroup ? (
-                      <div id={sodaGroup.id} className="menu-panel-col">
-                        <h3 className="menu-panel-subhead">{sodaGroup.title} <span className="menu-panel-count">{sodaGroup.items.length}</span></h3>
-                        {sodaGroup.items.map((d) => (
-                          <div key={d.name} className="menu-panel-item">
-                            <div className="menu-panel-item-title">{d.name}</div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : <div />}
-                  </div>
-                ) : null}
+                  ))}
+                </div>
               </section>
+            ) : null}
+
+            {showSpecialty || buildHit || showApps || showDrinks ? (
+              <p className="menu-policy">*plus tax&ensp;*party of 8 or more 20% gratuity added&ensp;*reservations for 8 or more</p>
             ) : null}
 
             {noResults ? (

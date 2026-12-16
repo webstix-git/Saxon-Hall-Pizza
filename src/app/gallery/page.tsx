@@ -5,7 +5,7 @@ import GalleryContent from "@/components/GalleryContent";
 import Lightbox from "@/components/Lightbox";
 
 export const metadata: Metadata = {
-  title: "Saxon Hall Gallery",
+  title: "Gallery | Saxon Hall Pizza & Pub",
 };
 
 export default function Page() {

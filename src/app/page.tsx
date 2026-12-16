@@ -5,7 +5,7 @@ import MainContent from "@/components/MainContent";
 import Lightbox from "@/components/Lightbox";
 
 export const metadata: Metadata = {
-  title: "Saxon Hall Pizza Home",
+  title: "Home | Saxon Hall Pizza & Pub",
 };
 
 export default function Page() {

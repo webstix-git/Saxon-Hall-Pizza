@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import MenuContent from "@/components/MenuContent";
 
 export const metadata: Metadata = {
-  title: "Saxon Hall Menu",
+  title: "Menu | Saxon Hall Pizza & Pub",
 };
 
 export default function Page() {

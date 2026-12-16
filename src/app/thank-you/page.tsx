@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Thank You | Saxon Hall Pizza",
+  title: "Thank You | Saxon Hall Pizza & Pub",
 };
 
 export default function Page() {

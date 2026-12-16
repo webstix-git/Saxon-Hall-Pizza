@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ContactContent from "@/components/ContactContent";
 
 export const metadata: Metadata = {
-  title: "Contact Saxon Hall",
+  title: "Contact | Saxon Hall Pizza & Pub",
 };
 
 export default function Page() {

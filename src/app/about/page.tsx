@@ -1,16 +1,250 @@
 import type { Metadata } from "next";
+import AboutTimeline from "@/components/AboutTimeline";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "About Saxon Hall",
+  title: "About | Saxon Hall Pizza & Pub",
 };
+
+const timeline = [
+  {
+    year: "1878",
+    title: "Blacksmith and repair shop",
+    paragraphs: [
+      "In 1878 you would be surrounded by machinery, blacksmith tools, a hot forge, raw materials, and finished goods belonging to Thomas Graf. The building served as his blacksmith and repair shop until his death on September 28, 1947.",
+    ],
+  },
+  {
+    year: "1948",
+    title: "School buses and auto repair",
+    paragraphs: [
+      "In 1948 William Miller purchased the building to garage their school buses on site until the 1970s, when John (Jack) Blixt used the premises to work on automobiles. Jack also rented the building to Francis (Frank) Dvorak, who repaired cars, trucks, and anything that would fit through the doors.",
+    ],
+  },
+  {
+    year: "1982",
+    title: "Renovation and stone facade",
+    paragraphs: [
+      "After nearly 100 years of soot, grease, and grime, Saxon Hall took on a major renovation starting in 1982, when Debbie and Gary Knoll purchased the structure. The Knolls envisioned a woodshop creating craft goods, and after considerable sandblasting, the grease was replaced with sawdust.",
+      "It was also at this time that the south face of the building began its transformation to the signature stone facade of Saxon Hall you see today. Stone by stone, Gary Knoll would drive to Caledonia with his old Chevy pickup and search for the perfect stones to return to his project. He salvaged all stones from the St. John the Baptist Catholic Church that was torn down to make room for the new Sprague bank building, now Merchants Bank Caledonia. The stonework of Saxon Hall was completed with the additional services of Ken and George Geiwitz.",
+    ],
+  },
+  {
+    year: "2000",
+    title: "A restaurant and beer hall",
+    paragraphs: [
+      "In 2000 the great stone structure was sold once again, this time to Steve Weidman. Steve had traveled the Lower Saxony region in Germany and dreamed of a restaurant and beer hall that would resemble the half-timber and stone architecture found in that region.",
+      "To manifest his dream, Steve, with the help of a number of local gifted craftsmen, would handcraft every rustic detail of the interior and half-timber exterior you see in Saxon Hall today. The custom-made bar, pub tables, ceiling timbers, and support posts were resurfaced and refinished with lumber painstakingly reclaimed from an old Iowa barn. An old school bus would be the mode of transportation to bring the many large barn beams from Iowa to Saxon.",
+    ],
+  },
+  {
+    year: "Today",
+    title: "More than 20 years of guests",
+    paragraphs: [
+      "The unique atmosphere of Saxon Hall Pizza & Pub has been happily serving patrons for more than 20 years.",
+    ],
+  },
+];
+
+const highlightIconProps = {
+  width: 30,
+  height: 30,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "#f4e22c",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+const highlights = [
+  {
+    title: "Scratch-made pizza",
+    text: "Made-from-scratch pizzas featuring homemade dough, sauce and sausage.",
+    icon: <img src="/icons/about-us/pizza-slice.png?v=3" alt="" width={30} height={30} />,
+  },
+  {
+    title: "Bar and appetizers",
+    text: "Appetizers and a full-service bar.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <path d="M6 8h9v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z" />
+        <path d="M15 10h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2" />
+        <path d="M6 8c0-2 1.5-3 3-3s3 1 3 3" />
+      </svg>
+    ),
+  },
+  {
+    title: "Beer garden",
+    text: "An outdoor beer garden with a fire pit.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Happy hour",
+    text: "Happy hour specials.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v4l3 2" />
+      </svg>
+    ),
+  },
+  {
+    title: "Live music",
+    text: "Live music and entertainment.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <path d="M9 18V6l10-2v12" />
+        <circle cx="7" cy="18" r="2.5" />
+        <circle cx="17" cy="16" r="2.5" />
+      </svg>
+    ),
+  },
+  {
+    title: "Hall rental",
+    text: "Private event space and hall rentals.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <path d="M4 20V9l8-5 8 5v11" />
+        <path d="M9 20v-6h6v6" />
+      </svg>
+    ),
+  },
+  {
+    title: "Hospitality",
+    text: "Genuine small-town hospitality.",
+    icon: (
+      <svg {...highlightIconProps}>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 20a6 6 0 0 1 12 0" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M16 14a5 5 0 0 1 6 5" />
+      </svg>
+    ),
+  },
+];
 
 export default function Page() {
   return (
     <div style={{ width: "100%", minWidth: 0, background: "#faf6ea" }}>
       <SiteHeader />
-<section className="page-hero" style={{backgroundImage: "url('/assets/hall-upstairs.jpg')"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%"}}><div style={{display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c"}}>About Us</div><h1 style={{fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px"}}>About Saxon Hall</h1><p style={{margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch"}}>A local pizza restaurant, bar, and gathering place in Brownsville, Minnesota, serving the community for 19 years.</p></div></div></section><nav className="breadcrumb-bar" aria-label="Breadcrumb" style={{background: "#faf6ea"}}><div className="wrap" style={{display: "flex", flexWrap: "wrap", alignItems: "center"}}><a href="/">Home</a><span className="sep">/</span><span className="current">About Us</span></div></nav><section style={{background: "#faf6ea", padding: "88px 0 72px"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexWrap: "wrap", gap: "56px", alignItems: "center"}}><div style={{display: "flex", flexDirection: "column", gap: "16px", flex: "1 1 460px", minWidth: "0"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>Our story</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>A Neighborhood Place with Room for Everyone</h2><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>Saxon Hall Pizza is a local pizza restaurant, bar, and entertainment venue in Brownsville, Minnesota. We serve delicious, made from scratch pizzas, drinks, and appetizers in a welcoming atmosphere for friends, families, and the local community.</p><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>Saxon Hall combines a pizza restaurant, a bar, and a private event space in one location. Add our outdoor beer garden with a fire pit, happy hour specials every day, and flexible hall rental options for private parties, and you get an experience you will not find anywhere else around Brownsville.</p><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>The current owner did not start Saxon Hall. They bought it after seeing great potential for it within the community, and that community is still the heart of the whole place.</p></div><div style={{flex: "1 1 380px", minWidth: "0"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "22px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/bar-service.jpg" alt="Behind the bar at Saxon Hall Pizza and Pub" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div></div></div></div></section><section style={{background: "#f1ebd4", padding: "72px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexDirection: "column", gap: "10px", marginBottom: "32px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>What we care about</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>Our Values</h2></div><div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: "20px"}}><div style={{background: "#ffffff", borderRadius: "18px", padding: "26px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "10px"}}><div style={{display: "flex", alignItems: "center", gap: "14px", minWidth: "0"}}><div style={{width: "52px", height: "52px", borderRadius: "14px", background: "#f4e22c", display: "flex", alignItems: "center", justifyContent: "center", flex: "none"}}><img src="/icons/about-us/pizza.svg" alt="" width="28" height="28" aria-hidden="true" style={{flex: "none", display: "block", width: "28px", height: "28px", objectFit: "contain"}} /></div><h3 style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1c1c1c", lineHeight: "1.15", minWidth: "0"}}>Quality pizza</h3></div><p style={{margin: "0", fontSize: "16px", color: "#5a5650", maxWidth: "62ch"}}>Homemade dough, sauce, and sausage, with fresh ingredients on every pie.</p></div><div style={{background: "#ffffff", borderRadius: "18px", padding: "26px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "10px"}}><div style={{display: "flex", alignItems: "center", gap: "14px", minWidth: "0"}}><div style={{width: "52px", height: "52px", borderRadius: "14px", background: "#f4e22c", display: "flex", alignItems: "center", justifyContent: "center", flex: "none"}}><img src="/icons/about-us/atmosphere.svg" alt="" width="28" height="28" aria-hidden="true" style={{flex: "none", display: "block", width: "28px", height: "28px", objectFit: "contain"}} /></div><h3 style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1c1c1c", lineHeight: "1.15", minWidth: "0"}}>Great atmosphere</h3></div><p style={{margin: "0", fontSize: "16px", color: "#5a5650", maxWidth: "62ch"}}>A relaxed place to unwind with friends, family, and neighbors.</p></div><div style={{background: "#ffffff", borderRadius: "18px", padding: "26px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "10px"}}><div style={{display: "flex", alignItems: "center", gap: "14px", minWidth: "0"}}><div style={{width: "52px", height: "52px", borderRadius: "14px", background: "#f4e22c", display: "flex", alignItems: "center", justifyContent: "center", flex: "none"}}><img src="/icons/about-us/hospitality.svg" alt="" width="28" height="28" aria-hidden="true" style={{flex: "none", display: "block", width: "28px", height: "28px", objectFit: "contain"}} /></div><h3 style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1c1c1c", lineHeight: "1.15", minWidth: "0"}}>Hospitality</h3></div><p style={{margin: "0", fontSize: "16px", color: "#5a5650", maxWidth: "62ch"}}>Regulars and first-timers get the same warm welcome.</p></div><div style={{background: "#ffffff", borderRadius: "18px", padding: "26px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "10px"}}><div style={{display: "flex", alignItems: "center", gap: "14px", minWidth: "0"}}><div style={{width: "52px", height: "52px", borderRadius: "14px", background: "#f4e22c", display: "flex", alignItems: "center", justifyContent: "center", flex: "none"}}><img src="/icons/about-us/friendly.svg" alt="" width="28" height="28" aria-hidden="true" style={{flex: "none", display: "block", width: "28px", height: "28px", objectFit: "contain"}} /></div><h3 style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1c1c1c", lineHeight: "1.15", minWidth: "0"}}>Friendly service</h3></div><p style={{margin: "0", fontSize: "16px", color: "#5a5650", maxWidth: "62ch"}}>Easygoing, welcoming service from the first warm hello.</p></div></div><div style={{marginTop: "32px", background: "#1a1a1a", color: "#f4e22c", borderRadius: "18px", padding: "24px 28px", fontSize: "20px", fontWeight: "700"}}>Saxon Hall is a destination for great food and a welcoming experience.</div></div></section><section style={{background: "#111111", padding: "80px 0"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexWrap: "wrap", gap: "56px", alignItems: "center"}}><div style={{flex: "1 1 380px", minWidth: "0"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "22px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/building-front.jpg" alt="Sachsen Halle exterior on Main Street in Brownsville" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div></div><div style={{display: "flex", flexDirection: "column", gap: "16px", flex: "1 1 460px", minWidth: "0"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c"}}>The building</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#ffffff"}}>A Building with a Story</h2><p style={{margin: "0", fontSize: "18px", color: "#d8d8d8", maxWidth: "62ch"}}>The story of the building is part of what makes Saxon Hall feel like it belongs on Main Street in Brownsville.</p><p style={{margin: "0", fontSize: "18px", color: "#d8d8d8", maxWidth: "62ch"}}>Known locally as Sachsen Halle, the landmark sits on Main Street with its stone base and half-timbered upper story. For generations the building has been a Brownsville gathering place, and today it is home to Saxon Hall Pizza and Pub, a made-from-scratch kitchen, a full bar, an outdoor beer garden, and a hall for private celebrations.</p><p style={{margin: "0", fontSize: "18px", color: "#d8d8d8", maxWidth: "62ch"}}>Under the current ownership, the hall has served the community for 19 years with the same simple idea: good pizza, cold drinks, and a place where neighbors feel truly welcome.</p></div></div></div></section><section style={{background: "#faf6ea", padding: "80px 0 40px"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "flex", flexDirection: "column", gap: "14px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e"}}>Who comes in</div><h2 style={{fontSize: "clamp(34px,4.6vw,56px)", fontWeight: "800", color: "#1c1c1c"}}>Everyone Is Welcome</h2><p style={{margin: "0", fontSize: "18px", color: "#5a5650", maxWidth: "62ch"}}>We serve Brownsville, Minnesota, and surrounding communities, plus visitors passing through town.</p><div style={{display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center", marginTop: "8px"}}><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Individuals</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Families</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Couples</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Groups of friends</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Local community</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Private event organizers</span><span style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 20px", borderRadius: "999px", background: "#ffffff", boxShadow: "inset 0 0 0 2px #1c1c1c", fontWeight: "700"}}>Tourists and visitors</span></div></div></div></section><section style={{background: "#faf6ea", padding: "0 0 88px"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}}><div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: "20px"}}><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/hall-upstairs.jpg" alt="Upstairs dining hall with picnic tables and timber beams" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/bar-area.jpg" alt="Saxon Hall bar with stools and liquor shelves" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div><div style={{position: "relative", overflow: "hidden", borderRadius: "18px", aspectRatio: "4/3", background: "#262626", width: "100%"}}><img src="/assets/beer-pit-night.jpg" alt="Crowded outdoor beer garden patio at night with string lights and live music" style={{position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block"}} /></div></div></div></section><section className="cta-banner" style={{backgroundImage: "url('/assets/hall-upstairs.jpg')"}}><div className="cta-banner-inner"><h2>Come Say Hello</h2><p>Stop in for a pizza, a drink, and a seat with friends. We will save you a seat at the bar.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>Call 507-482-4255</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>Hall Rental Details<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{flex: "none"}}><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div></section>
+      <section className="page-hero" style={{ backgroundImage: "url('/assets/exterior-front.jpg')" }}>
+        <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
+            <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>About Us</div>
+            <h1 style={{ fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px" }}>About Saxon&nbsp;Hall Pizza &amp; Pub</h1>
+            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>
+              A neighborhood restaurant, pub, and gathering place in Brownsville, Minnesota, welcoming guests for more than two decades.
+            </p>
+          </div>
+        </div>
+      </section>
+      <nav className="breadcrumb-bar" aria-label="Breadcrumb" style={{ background: "#faf6ea" }}>
+        <div className="wrap" style={{ display: "flex", flexWrap: "wrap", alignItems: "center" }}>
+          <a href="/">Home</a>
+          <span className="sep">/</span>
+          <span className="current">About Us</span>
+        </div>
+      </nav>
+
+      <section style={{ background: "#faf6ea", padding: "88px 0 72px" }}>
+        <div className="wrap">
+          <div className="about-split">
+            <div className="about-split-copy">
+              <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#c8102e" }}>The building</div>
+              <h2 style={{ fontWeight: "800", color: "#1c1c1c" }}>The History of Saxon&nbsp;Hall</h2>
+              <p className="about-lead">
+                This great stone structure, Saxon Hall, has had a very diverse history.
+              </p>
+              <AboutTimeline items={timeline} />
+            </div>
+            <div className="about-split-media">
+              <figure className="about-photo about-photo--history">
+                <img src="/assets/history-building-stone.jpg" alt="Historic stone building that later became Saxon Hall Pizza & Pub" />
+                <figcaption>The stone building in its earlier years</figcaption>
+              </figure>
+              <figure className="about-photo about-photo--history">
+                <img src="/assets/history-blacksmith-shop.jpg" alt="Blacksmith shop interior with forge, tools, and workers" />
+                <figcaption>Thomas Graf’s blacksmith and repair shop</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: "#111111", padding: "80px 0" }}>
+        <div className="wrap">
+          <div className="about-split about-split--today">
+            <div className="about-split-media">
+              <figure className="about-photo about-photo--today about-photo--today-lg">
+                <img src="/assets/building-front.jpg" alt="Saxon Hall Pizza & Pub, the full stone and half-timber building with beer garden alongside" />
+                <figcaption>Saxon Hall Pizza &amp; Pub</figcaption>
+              </figure>
+              <div className="about-today-thumbs">
+                <figure className="about-photo about-photo--today">
+                  <img src="/assets/exterior-front.jpg" alt="Saxon Hall Pizza & Pub front with stone, half-timber, and patio seating" />
+                  <figcaption>Front of Saxon Hall</figcaption>
+                </figure>
+                <figure className="about-photo about-photo--today">
+                  <img src="/assets/beer-garden-string-lights.jpg" alt="Beer garden patio at night under string lights" />
+                  <figcaption>Beer garden at night</figcaption>
+                </figure>
+                <figure className="about-photo about-photo--today">
+                  <img src="/assets/today-beer-garden-side.jpg" alt="Saxon Hall Pizza & Pub beer garden side with stone walls, red stairs, and outdoor seating" />
+                  <figcaption>Beer garden side</figcaption>
+                </figure>
+              </div>
+            </div>
+            <div className="about-split-copy">
+              <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Today</div>
+              <h2 style={{ fontWeight: "800", color: "#ffffff" }}>Saxon Hall Today</h2>
+              <p className="about-lead about-lead--light">
+                From that long building history, Saxon Hall Pizza &amp; Pub is today a welcoming neighborhood restaurant, pub, and community gathering place in Brownsville. Guests come for made-from-scratch pizza, a full-service bar, and a hall that still feels like a small-town gathering place.
+              </p>
+              <p className="about-lead about-lead--light">
+                The kitchen still builds every pie from homemade dough, sauce, and sausage, with a full list of appetizers and drinks close at hand. Weeknights and weekends both bring happy hour specials, and the bar stays busy with regulars, travelers, and families sharing a table.
+              </p>
+              <p className="about-lead about-lead--light">
+                Outside, the beer garden and fire pit give guests room to sit with a drink. Inside, the custom bar, pub tables, and upstairs hall carry the rustic character of the old stone building. Live music, bingo, meat raffles, and private events keep the hall in use, and the welcome is the same for first-time visitors and longtime neighbors.
+              </p>
+            </div>
+          </div>
+          <div className="about-today-highlights">
+            <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>At Saxon Hall</div>
+            <h3 className="about-today-highlights-title">Pizza, drinks, and a gathering place</h3>
+            <div className="about-highlights about-highlights--today">
+              {highlights.map((item) => (
+                <article key={item.title} className="about-highlight">
+                  <div className="about-highlight-head">
+                    {item.icon}
+                    <h4>{item.title}</h4>
+                  </div>
+                  <p>{item.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="cta-banner" style={{ backgroundImage: "url('/assets/exterior-front.jpg')" }}>
+        <div className="cta-banner-inner">
+          <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Visit us</div>
+          <h2>Come Experience Saxon&nbsp;Hall</h2>
+          <p>If you come as a stranger, we hope you leave as a friend.</p>
+          <div className="cta-banner-actions">
+            <a className="btn" href="/menu" style={{ background: "#f4e22c", color: "#1c1c1c" }}>View Our Menu</a>
+            <a className="btn" href="/events" style={{ background: "#c8102e", color: "#ffffff" }}>Upcoming Events</a>
+            <a className="btn" href="/hall-rental" style={{ background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff" }}>Hall Rental</a>
+          </div>
+        </div>
+      </section>
       <SiteFooter />
     </div>
   );

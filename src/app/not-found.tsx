@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Page Not Found | Saxon Hall Pizza",
+  title: "Page Not Found | Saxon Hall Pizza & Pub",
 };
 
 const pages = [
