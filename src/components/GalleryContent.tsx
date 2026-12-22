@@ -24,7 +24,6 @@ const ITEMS: GalleryItem[] = [
   { cat: "apps", src: "/assets/35535efa90ec0e649b6e15498bdb896a.jpg", alt: "Golden calzone with dipping sauces" },
   { cat: "apps", src: "/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg", alt: "Saxon Tots with sauerkraut and sauce" },
   { cat: "apps", src: "/assets/0ce03b506ff0cc99ab753516af698d3b.jpg", alt: "Fried cheese curds in a checkered basket" },
-  { cat: "pizza", src: "/assets/ee3ed23a7d3ee516fbcd8f55f6d9534d.jpg", alt: "Taco pizza with lettuce and tomato" },
   { cat: "pizza", src: "/assets/320f5457c3952327e8ead38ee9c8524b.jpg", alt: "Personal pizza with soda and chips" },
   { cat: "pizza", src: "/assets/f7705f62f34b683349c37cdffa0b8250.jpg", alt: "Chicken and jalapeño pizza on a peel" },
   { cat: "drinks", src: "/assets/a758e865d82bb29229def3e07e70c46d.jpg", alt: "Garnished drink in a Saxon Hall cup" },
@@ -34,7 +33,6 @@ const ITEMS: GalleryItem[] = [
   { cat: "hall", src: "/assets/hall-upstairs.jpg", alt: "Upstairs hall with picnic tables, stone walls, and timber beams" },
   { cat: "hall", src: "/assets/bar-area.jpg", alt: "Saxon Hall bar with stools, liquor shelves, and stone wall" },
   { cat: "hall", src: "/assets/hall-entry.jpg", alt: "Hall seating area with pull tabs and dartboard" },
-  { cat: "hall", src: "/assets/beer-garden.jpg", alt: "Outdoor beer garden patio with picnic tables and umbrellas" },
   { cat: "hall", src: "/assets/exterior-front.jpg", alt: "Saxon Hall Pizza & Pub exterior with patio seating" },
   { cat: "hall", src: "/assets/bar-service.jpg", alt: "Behind the bar with taps, ice well, and dining area beyond" },
   { cat: "hall", src: "/assets/exterior-sign.webp", alt: "Saxon Hall Pizza & Pub exterior with hanging sign" },
@@ -48,10 +46,7 @@ const ITEMS: GalleryItem[] = [
   { cat: "drinks", src: "/assets/drink-orange-cup-pineapple.jpg", alt: "Drink in an orange Saxon Hall cup with pineapple garnish" },
   { cat: "drinks", src: "/assets/drink-chocolate-martini.jpg", alt: "Chocolate martini with cherries in a martini glass" },
   { cat: "pizza", src: "/assets/pizza-party-cut.jpg", alt: "Party-cut pizza with sausage, olives, and peppers" },
-  { cat: "hall", src: "/assets/beer-pit-night.jpg", alt: "Crowded beer garden patio at night with live music" },
   { cat: "hall", src: "/assets/entertainment-darts.jpg", alt: "Electronic dartboards along the stone wall" },
-  { cat: "hall", src: "/assets/beer-garden-string-lights.jpg", alt: "Beer garden patio at night under string lights" },
-  { cat: "hall", src: "/assets/live-music-band.jpg", alt: "Live band performing inside Saxon Hall" },
 ];
 
 export default function GalleryContent() {
@@ -65,7 +60,7 @@ export default function GalleryContent() {
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Gallery</div>
             <h1 style={{ fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px" }}>Gallery</h1>
-            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>A look at the pizza, the plates, the bar, and the beer garden.</p>
+            <p style={{ margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch" }}>A look at the pizza, the plates, the bar, and the hall.</p>
           </div>
         </div>
       </section>
@@ -119,7 +114,7 @@ export default function GalleryContent() {
           </div>
         </div>
       </section>
-      <section className="cta-banner" style={{backgroundImage: "url('/assets/beer-garden-string-lights.jpg')"}}><div className="cta-banner-inner"><h2>Taste it in person</h2><p>Come in for pizza, a cold drink, or ask about renting the hall for your next private gathering.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>Call 507-482-4255</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>Hall Rental Details</a></div></div></section>
+      <section className="cta-banner" style={{backgroundImage: "url('/assets/hall-upstairs.jpg')"}}><div className="cta-banner-inner"><h2>Taste it in person</h2><p>Come in for pizza, a cold drink, or ask about renting the hall for your next private gathering.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>Call 507-482-4255</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>Hall Rental Details</a></div></div></section>
     </>
   );
 }

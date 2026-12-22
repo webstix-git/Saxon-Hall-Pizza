@@ -42,7 +42,7 @@ const timeline = [
     year: "Today",
     title: "More than 20 years of guests",
     paragraphs: [
-      "The unique atmosphere of Saxon Hall Pizza & Pub has been happily serving patrons for more than 20 years.",
+      "Today, Saxon Hall Pizza & Pub is owned by Sylvan Fix, a U.S. Air Force veteran who served from 1974 to 1979 and remains actively involved in the American Legion at the local, state and national levels. Sylvan carries on Saxon Hall’s tradition of great pizza, warm hospitality and community connection that has welcomed guests for more than 20 years.",
     ],
   },
 ];
@@ -96,13 +96,12 @@ const highlights = [
     ),
   },
   {
-    title: "Live music",
-    text: "Live music and entertainment.",
+    title: "Veteran owned",
+    text: "Owned by a U.S. Air Force veteran.",
     icon: (
       <svg {...highlightIconProps}>
-        <path d="M9 18V6l10-2v12" />
-        <circle cx="7" cy="18" r="2.5" />
-        <circle cx="17" cy="16" r="2.5" />
+        <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" />
+        <path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z" />
       </svg>
     ),
   },
@@ -183,21 +182,21 @@ export default function Page() {
           <div className="about-split about-split--today">
             <div className="about-split-media">
               <figure className="about-photo about-photo--today about-photo--today-lg">
-                <img src="/assets/building-front.jpg" alt="Saxon Hall Pizza & Pub, the full stone and half-timber building with beer garden alongside" />
+                <img src="/assets/exterior-front.jpg" alt="Saxon Hall Pizza & Pub front with stone, half-timber, and patio seating" />
                 <figcaption>Saxon Hall Pizza &amp; Pub</figcaption>
               </figure>
               <div className="about-today-thumbs">
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/exterior-front.jpg" alt="Saxon Hall Pizza & Pub front with stone, half-timber, and patio seating" />
+                  <img src="/assets/front-street-view.jpg" alt="Front of Saxon Hall with the Sachsen Halle signs and stone facade on a sunny day" />
                   <figcaption>Front of Saxon Hall</figcaption>
                 </figure>
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/beer-garden-string-lights.jpg" alt="Beer garden patio at night under string lights" />
-                  <figcaption>Beer garden at night</figcaption>
+                  <img src="/assets/bar-area.jpg" alt="Saxon Hall bar with stools, liquor shelves, and stone wall" />
+                  <figcaption>The bar</figcaption>
                 </figure>
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/today-beer-garden-side.jpg" alt="Saxon Hall Pizza & Pub beer garden side with stone walls, red stairs, and outdoor seating" />
-                  <figcaption>Beer garden side</figcaption>
+                  <img src="/assets/hall-upstairs.jpg" alt="Upstairs hall with picnic tables, stone walls, and timber beams" />
+                  <figcaption>Upstairs hall</figcaption>
                 </figure>
               </div>
             </div>
