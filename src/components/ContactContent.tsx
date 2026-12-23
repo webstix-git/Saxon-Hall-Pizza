@@ -11,6 +11,21 @@ const EMPTY: Record<FieldKey, string> = {
   reason: "",
 };
 
+const FIELD_LABELS: Record<FieldKey, string> = {
+  name: "Name",
+  phone: "Phone number",
+  email: "Email",
+  reason: "What can we help with?",
+};
+
+const REQUIRED_FIELDS: FieldKey[] = ["name", "phone", "email", "reason"];
+
+function formatMissingFields(fields: string[]) {
+  if (fields.length === 1) return fields[0];
+  if (fields.length === 2) return `${fields[0]} and ${fields[1]}`;
+  return `${fields.slice(0, -1).join(", ")}, and ${fields[fields.length - 1]}`;
+}
+
 export default function ContactContent() {
   const [values, setValues] = useState({ ...EMPTY, message: "" });
   const [invalid, setInvalid] = useState<Record<FieldKey, boolean>>({
@@ -51,6 +66,8 @@ export default function ContactContent() {
 
   const fieldClass = (key: FieldKey) =>
     invalid[key] ? "field-invalid" : undefined;
+
+  const missingLabels = REQUIRED_FIELDS.filter((k) => invalid[k]).map((k) => FIELD_LABELS[k]);
 
   return (
     <>
@@ -94,7 +111,7 @@ export default function ContactContent() {
             >
               <h3 style={{ fontSize: "36px", fontWeight: "700", color: "#1c1c1c" }}>Send us a message</h3>
               <p style={{ margin: "0", fontSize: "16px", color: "#5a5650" }}>Required fields are marked with an asterisk (<span style={{ color: "#c8102e" }}>*</span>).</p>
-              {showError ? (
+              {showError && missingLabels.length > 0 ? (
                 <div
                   id="contact-form-error"
                   role="alert"
@@ -109,7 +126,7 @@ export default function ContactContent() {
                     lineHeight: "1.45",
                   }}
                 >
-                  Please complete the required fields so we can get back to you: Name, Phone number, Email, and What can we help with?. The message field is optional.
+                  Please fill: {formatMissingFields(missingLabels)}.
                 </div>
               ) : null}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: "14px" }}>

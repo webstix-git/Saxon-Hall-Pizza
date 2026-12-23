@@ -80,7 +80,7 @@ const PIZZAS: Pizza[] = [
   { name: "German Sherman", desc: "Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top", p12: 18.75, p16: 27.75 },
   { name: "Taco Pizza", desc: "Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips", p12: 18.5, p16: 27 },
   { name: "Seafood Pizza", desc: "Garlic butter, crab, shrimp, onion & red peppers", p12: 18.5, p16: 26.5 },
-  { name: "Chicken Bacon Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 17.25, p16: 24.5 },
+  { name: "Chicken Bacch Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 17.25, p16: 24.5 },
   { name: "Mediterranean", desc: "Chicken, onion, tomatoes, bacon, black olives", p12: 17.25, p16: 24.5 },
 ];
 
@@ -154,7 +154,7 @@ const DRINK_GROUPS: DrinkGroup[] = [
     title: "Specialties & Ciders",
     column: "right",
     items: [
-      "Redd's Apple Ale", "Angry Orchard", "Mikes Hard Lemonade", "White Claw", "High Noon Grape", "Twisted Tea",
+      "Redd's Apple Ale", "Angry Orchard", "Mikes Hard Lemonade", "White Claw", "High Noon Graper", "Twisted Tea",
     ].map((name) => ({ name })),
   },
   {
