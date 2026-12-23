@@ -176,7 +176,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .menu-row-prices{gap:16px}
   .menu-build-sizes span,.menu-row-prices>span{min-width:56px;width:56px}
   .menu-build-sizes span:last-child,.menu-row-prices>span:last-child{min-width:50px;width:50px}
-  #thin-crust .menu-build-sizes span,#thin-crust .menu-row-prices>span,#thin-crust .menu-build-sizes span:last-child,#thin-crust .menu-row-prices>span:last-child{min-width:46px;width:46px}
+  #thin-crust .menu-build-sizes,#thin-crust .menu-row-prices{gap:10px!important}
+  #thin-crust .menu-build-sizes span,#thin-crust .menu-row-prices>span,#thin-crust .menu-build-sizes span:last-child,#thin-crust .menu-row-prices>span:last-child{min-width:52px;width:52px}
+  .home-scratch-grid{grid-template-columns:1fr!important}
+  .google-rating-pill{gap:6px!important;padding:7px 10px!important;flex-wrap:wrap;justify-content:center}
+  .google-rating-pill > div:last-child{font-size:13px!important;white-space:normal!important}
   .menu-panel-item-title{gap:8px;font-size:18px}
   .footer-legal{gap:6px;font-size:16px}
   .footer-legal a{padding:0 8px}
@@ -376,7 +380,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .menu-size-labels .menu-panel-item-prices span:last-child{min-width:auto;width:auto}
   .menu-build-head{display:contents}
   .menu-build-sizes,#calzone .menu-build-sizes{position:sticky;top:160px;z-index:20;justify-self:end;background:#faf6ea;padding:6px 12px;margin-right:22px;border-radius:0 0 10px 10px;border-bottom:1px solid #e4dcc3}
+  #thin-crust .menu-build-sizes{gap:12px!important;margin-right:-12px}
   .menu-build-sizes span:last-child,#calzone .menu-build-sizes span:last-child{min-width:auto;width:auto}
+  #thin-crust .menu-build-sizes span:last-child{min-width:58px;width:58px}
   #specialty,#thin-crust,#calzone,#toppings,#appetizers,#drinks,#drinks-tap,#drinks-lagers-bottles,#drinks-lagers-cans,#drinks-na-beer,#drinks-import,#drinks-cocktails,#drinks-specialties,#drinks-wine,#drinks-soda{scroll-margin-top:170px}
 }
 @media (max-width:640px){
@@ -396,6 +402,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .menu-size-labels{top:144px}
   .menu-size-labels .menu-panel-item-prices{margin-right:14px}
   .menu-build-sizes,#calzone .menu-build-sizes{top:144px;margin-right:14px}
+  #thin-crust .menu-build-sizes{margin-right:-12px}
+  #thin-crust .menu-build-sizes span,#thin-crust .menu-row-prices>span,#thin-crust .menu-build-sizes span:last-child,#thin-crust .menu-row-prices>span:last-child{min-width:52px;width:52px}
   .menu-panel-hero{aspect-ratio:16/9}
   .menu-build-head{flex-wrap:wrap}
   #specialty,#thin-crust,#calzone,#toppings,#appetizers,#drinks,#drinks-tap,#drinks-lagers-bottles,#drinks-lagers-cans,#drinks-na-beer,#drinks-import,#drinks-cocktails,#drinks-specialties,#drinks-wine,#drinks-soda{scroll-margin-top:160px}
