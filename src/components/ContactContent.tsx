@@ -1,9 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-
-const FORM_ENDPOINT =
-  "https://c--35090d08-71c8-4bb1-86cf-86e94c6a308a-prod.lovable.cloud/functions/v1/form-submit/a8faefc1-5f90-4e0b-8ecf-9d470bf9f9e8";
+import Turnstile from "@/components/Turnstile";
 
 type FieldKey = "name" | "phone" | "email" | "reason";
 
@@ -40,6 +38,8 @@ export default function ContactContent() {
   const [showError, setShowError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   const setField = (key: FieldKey | "message", value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -77,9 +77,14 @@ export default function ContactContent() {
       return;
     }
 
+    if (!turnstileToken) {
+      setSubmitError("Please complete the verification check before sending.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const response = await fetch(FORM_ENDPOINT, {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
@@ -89,7 +94,7 @@ export default function ContactContent() {
           reason: values.reason,
           message: values.message.trim(),
           pageUrl: window.location.href,
-          submittedAt: new Date().toISOString(),
+          turnstileToken,
         }),
       });
       const result = (await response.json().catch(() => ({}))) as { success?: boolean | string };
@@ -99,6 +104,8 @@ export default function ContactContent() {
       window.location.href = "/thank-you";
     } catch {
       setSubmitError("Sorry, your message could not be sent. Please try again or call 507-482-4255.");
+      setTurnstileToken("");
+      setTurnstileKey((k) => k + 1);
       setSubmitting(false);
     }
   };
@@ -246,6 +253,7 @@ export default function ContactContent() {
                   style={{ font: "inherit", padding: "12px 14px", borderRadius: "12px", border: "2px solid #cfc7aa", background: "#fff", boxSizing: "border-box", width: "100%" }}
                 />
               </div>
+              <Turnstile key={turnstileKey} onToken={setTurnstileToken} />
               {submitError ? (
                 <div role="alert" style={{ background: "#fff1f0", border: "1px solid #c8102e", color: "#1c1c1c", borderRadius: "12px", padding: "14px 16px", fontSize: "16px", lineHeight: "1.45" }}>
                   {submitError}
