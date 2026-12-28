@@ -5,7 +5,10 @@ import SiteFooter from "@/components/SiteFooter";
 import MainContent from "@/components/MainContent";
 import Lightbox from "@/components/Lightbox";
 
-export const metadata = pageMetadata("/");
+export const metadata = {
+  ...pageMetadata("/"),
+  verification: { google: "uQFUEle5MvUXXHXQrT36DJXQQsiMUOWSmg6IZcH5x8k" },
+};
 
 export default function Page() {
   return (
