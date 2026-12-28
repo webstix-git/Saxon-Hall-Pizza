@@ -85,7 +85,7 @@ const PIZZAS: Pizza[] = [
 ];
 
 const TOPPINGS = [
-  "Homemade Italian Sausage", "Pepperoni", "Hamburger", "Canadian Bacon", "Bacon", "Chicken", "Kielbasa",
+  "Homemade Italian Sausage", "Pepperoni", "Hamburger", "Canadian Bacon", "Bacon", "Chicken", "Kielbasa", "Taco Meat",
   "Onions", "Red Peppers", "Green Peppers", "Green Olives", "Black Olives", "Mushrooms", "Pineapple", "Sauerkraut",
   "Tomatoes", "Pickles", "Jalapeños",
 ];
@@ -98,7 +98,7 @@ const DRINK_GROUPS: DrinkGroup[] = [
     id: "drinks-tap",
     title: "Tap",
     column: "left",
-    items: ["Michelob Ultra", "Kona Big Wave", "Schell's Amber", "Surly Furious", "Shiner Bock"].map((name) => ({ name })),
+    items: ["Michelob Ultra", "Kona Big Wave", "Schell's Amber", "Surly Furious", "Pistacio Cream Ale"].map((name) => ({ name })),
   },
   {
     id: "drinks-lagers-bottles",
@@ -117,7 +117,7 @@ const DRINK_GROUPS: DrinkGroup[] = [
     items: [
       "Bud Light", "Budweiser", "Bud Select 55", "Busch Light", "Goose Island IPA", "Bud Light Chelada",
       "Export Light", "Keystone Light", "Miller Light", "Miller Extra Light", "Hamms", "Coors Light",
-      "Old Milwaukee", "PBR", "Down Town Brown",
+      "Old Milwaukee", "PBR",
       { name: "Pearl Street Seasonals", note: "Ask Server" },
     ].map((d) => (typeof d === "string" ? { name: d } : d)),
   },

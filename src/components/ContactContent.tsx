@@ -227,7 +227,7 @@ export default function ContactContent() {
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><path d="M4 6h16v12H4z" /><path d="m4 7 8 6 8-6" /></svg>
                   <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
                     <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Email</div>
-                    <a className="contact-detail-link" href="mailto:saxon_hall@hotmail.com" style={{ fontSize: "16px", fontWeight: "800", wordBreak: "break-word", lineHeight: "1.3" }}>saxon_hall@hotmail.com</a>
+                    <a className="contact-detail-link" href="mailto:saxonhallpizza@gmail.com" style={{ fontSize: "16px", fontWeight: "800", wordBreak: "break-word", lineHeight: "1.3" }}>saxonhallpizza@gmail.com</a>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
@@ -244,8 +244,8 @@ export default function ContactContent() {
                   <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
                     <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".12em", textTransform: "uppercase", color: "#c8102e" }}>Hours</div>
                     <div style={{ fontSize: "16px", lineHeight: "1.4", color: "#1c1c1c" }}>
-                      <strong>Bar:</strong> Tue 4 to 10pm; Wed to Fri 3 to 1am; Sat & Sun 11 to 1am (Mon closed).<br />
-                      <strong>Pizza:</strong> Tue to Fri 4 to 9pm; Sat & Sun 12 to 9pm.
+                      <strong>Bar:</strong> Mon to Fri - 3PM – 1AM<br />
+                      <strong>Pizza:</strong> Tue to Fri - 4PM to 9PM; Sat & Sun - 12PM to 9PM
                     </div>
                   </div>
                 </div>

@@ -19,7 +19,7 @@ export default function Page() {
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Location</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener">702 Main St.<br />Brownsville, MN 55919</a></td></tr>
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Service area</td><td style={{padding: "12px 0", color: "#5a5650"}}>Brownsville, Minnesota, and surrounding communities</td></tr>
 <tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Phone</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="tel:5074824255">507-482-4255</a></td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Email</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="mailto:saxon_hall@hotmail.com">saxon_hall@hotmail.com</a></td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Email</td><td style={{padding: "12px 0", color: "#5a5650"}}><a className="content-link" href="mailto:saxonhallpizza@gmail.com">saxonhallpizza@gmail.com</a></td></tr>
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>What We Offer</h2>
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>
@@ -31,8 +31,8 @@ export default function Page() {
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>Hours</h2>
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>
-<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", width: "34%", verticalAlign: "top"}}>Bar hours</td><td style={{padding: "12px 0", color: "#5a5650"}}>Monday closed; Tuesday 4 to 10pm; Wednesday to Friday 3 to 1:00am; Saturday and Sunday 11 to 1:00am</td></tr>
-<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 12px 12px 0", fontWeight: "700", verticalAlign: "top"}}>Pizza hours</td><td style={{padding: "12px 0", color: "#5a5650"}}>Tuesday to Friday 4 to 9pm; Saturday and Sunday 12 to 9pm</td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3"}}><td style={{padding: "12px 0", color: "#5a5650"}}><strong style={{color: "#1c1c1c"}}>Bar:</strong> Mon to Fri - 3PM – 1AM</td></tr>
+<tr style={{borderTop: "1px solid #e4dcc3", borderBottom: "1px solid #e4dcc3"}}><td style={{padding: "12px 0", color: "#5a5650"}}><strong style={{color: "#1c1c1c"}}>Pizza:</strong> Tue to Fri - 4PM to 9PM; Sat & Sun - 12PM to 9PM</td></tr>
 </tbody></table></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px"}}>Key Pages</h2>
 <table style={{width: "100%", borderCollapse: "collapse", fontSize: "18px"}}><tbody>

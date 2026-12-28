@@ -63,11 +63,8 @@ a{color:inherit}
 .nav-drawer-cta{width:100%;margin-top:auto}
 
 .header-scroll-sentinel{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;opacity:0}
-.hours-table{width:100%;border-collapse:collapse;font-size:16px;color:#e8e8e8}
-.hours-table td{padding:2px 0;vertical-align:top}
-.hours-table td:first-child{padding-right:12px;white-space:nowrap}
-.hours-label{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9be04a;margin:10px 0 4px}
-.hours-label:first-child{margin-top:0}
+.hours-line{display:flex;gap:10px;align-items:flex-start;margin-top:6px;font-size:16px;line-height:1.45;color:#e8e8e8}
+.hours-line strong{color:#9be04a}
 .footer-legal{margin-top:44px;padding-top:20px;border-top:1px solid #3a3a3a;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 0;color:#bdbdbd;font-size:16px;text-align:center}
 .footer-legal a{color:#bdbdbd;text-decoration:none;padding:0 10px;transition:color .15s ease}
 .footer-legal a:hover{color:#f4e22c}
@@ -184,8 +181,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .menu-panel-item-title{gap:8px;font-size:18px}
   .footer-legal{gap:6px;font-size:16px}
   .footer-legal a{padding:0 8px}
-  .hours-table td:first-child{white-space:normal;padding-right:8px}
-  .hours-table{font-size:16px}
   .menu-build-head h3{font-size:24px}
   .menu-app-row{gap:10px}
   .menu-app-name{font-size:16px}
