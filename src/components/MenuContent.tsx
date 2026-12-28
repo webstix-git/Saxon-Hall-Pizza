@@ -1,15 +1,8 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
+import { APPETIZERS, DRINK_GROUPS, PIZZAS, SAUCES, TOPPINGS } from "@/lib/menuData";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-type Pizza = {
-  name: string;
-  desc: string;
-  p12: number;
-  p16: number;
-  tag?: string;
-  img?: string;
-};
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -65,133 +58,6 @@ const matchesMenuQuery = (query: string, ...parts: Array<string | undefined>) =>
   const queryTokens = tokens.length ? tokens : nq.split(" ").filter(Boolean);
   return queryTokens.every((token) => tokenMatchesHay(token, hay, hayWords));
 };
-
-const PIZZAS: Pizza[] = [
-  { name: "Garlic Cheese Pizza w/ Sauce", desc: "", p12: 14, p16: 19.5 },
-  { name: "Bacon Cheeseburger", desc: "Homemade Italian sauce, hamburger, bacon, onion, pickles, and tomato", p12: 17.5, p16: 25.5 },
-  { name: "Meat Lover", desc: "Pepperoni, sausage, Canadian bacon, bacon, hamburger, and kielbasa", p12: 18.75, p16: 27.5 },
-  { name: "Deluxe", desc: "Sausage, pepperoni, mushrooms, onions, green peppers, and black olives", p12: 17.25, p16: 24.75 },
-  { name: "Saxon Supreme", desc: "Pepperoni, onion, peppers, tomato & pineapple", p12: 16.25, p16: 23.75 },
-  { name: "BBQ Chicken", desc: "BBQ sauce base, chicken, bacon & onion", p12: 14.75, p16: 21.5 },
-  { name: "Chicken Alfredo", desc: "Alfredo base, chicken, bacon, red pepper and mushroom", p12: 16.5, p16: 23.75 },
-  { name: "The Everything", desc: "All 18 toppings!!!", p12: 32.75, p16: 43.5 },
-  { name: "Veggie", desc: "Onion, peppers, mushrooms, black olives, green olives & tomatoes", p12: 16.5, p16: 24.25, tag: "Meatless" },
-  { name: "Hawaiian", desc: "Canadian bacon, red pepper & pineapple", p12: 15, p16: 21.25 },
-  { name: "German Sherman", desc: "Canadian bacon, kielbasa, onions, sauerkraut, cheese, & brown mustard drizzled on top", p12: 18.75, p16: 27.75 },
-  { name: "Taco Pizza", desc: "Taco sauce, seasoned beef, black olives, tomatoes, lettuce, and nacho chips", p12: 18.5, p16: 27 },
-  { name: "Seafood Pizza", desc: "Garlic butter, crab, shrimp, onion & red peppers", p12: 18.5, p16: 26.5 },
-  { name: "Chicken Bacch Ranch", desc: "Ranch base, chicken, bacon, tomatoes, green peppers", p12: 17.25, p16: 24.5 },
-  { name: "Mediterranean", desc: "Chicken, onion, tomatoes, bacon, black olives", p12: 17.25, p16: 24.5 },
-];
-
-const TOPPINGS = [
-  "Homemade Italian Sausage", "Pepperoni", "Hamburger", "Canadian Bacon", "Bacon", "Chicken", "Kielbasa", "Taco Meat",
-  "Onions", "Red Peppers", "Green Peppers", "Green Olives", "Black Olives", "Mushrooms", "Pineapple", "Sauerkraut",
-  "Tomatoes", "Pickles", "Jalapeños",
-];
-
-type DrinkItem = { name: string; note?: string; featured?: boolean; img?: string };
-type DrinkGroup = { id: string; title: string; column: "left" | "right"; items: DrinkItem[] };
-
-const DRINK_GROUPS: DrinkGroup[] = [
-  {
-    id: "drinks-tap",
-    title: "Tap",
-    column: "left",
-    items: ["Michelob Ultra", "Kona Big Wave", "Schell's Amber", "Surly Furious", "Pistacio Cream Ale"].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-lagers-bottles",
-    title: "American Lagers Bottles",
-    column: "left",
-    items: [
-      "Michelob Golden Light", "Michelob Ultra", "Busch Light", "Rolling Rock", "Stella Artois", "Honey Weiss",
-      "Grain Belt Premium", "Grain Belt Nordeast", "Coors Lite", "Coor's Banquet", "Miller High Life", "Blue Moon",
-      "Summit Pale Ale", "Sam Adams Boston Lager",
-    ].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-lagers-cans",
-    title: "American Lagers Cans",
-    column: "left",
-    items: [
-      "Bud Light", "Budweiser", "Bud Select 55", "Busch Light", "Goose Island IPA", "Bud Light Chelada",
-      "Export Light", "Keystone Light", "Miller Light", "Miller Extra Light", "Hamms", "Coors Light",
-      "Old Milwaukee", "PBR",
-      { name: "Pearl Street Seasonals", note: "Ask Server" },
-    ].map((d) => (typeof d === "string" ? { name: d } : d)),
-  },
-  {
-    id: "drinks-na-beer",
-    title: "Non-Alcoholic Beer",
-    column: "left",
-    items: ["Bud Zero", "Michelob Ultra Zero", "Busch NA", "Coors Edge"].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-import",
-    title: "Import Beer",
-    column: "left",
-    items: ["Corona", "Corona Light", "Modelo", "Heineken", "Guinness", "Pilsner Urquell"].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-cocktails",
-    title: "Canned Cocktails",
-    column: "right",
-    items: [
-      "Carbliss Black Cherry", "Carbliss Black Raspberry", "Carbliss Cranberry", "Carbliss Margarita",
-      "Carbliss Pineapple", "Carbliss Blood Orange",
-      { name: "Nutrl Variety", note: "Ask Server" },
-    ].map((d) => (typeof d === "string" ? { name: d } : d)),
-  },
-  {
-    id: "drinks-wine",
-    title: "Wine",
-    column: "right",
-    items: ["Merlot", "Cabernet", "Pinot Grigio", "White Zinfandel", "Chardonnay", "Moscato", "Riesling"].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-specialties",
-    title: "Specialties & Ciders",
-    column: "right",
-    items: [
-      "Redd's Apple Ale", "Angry Orchard", "Mikes Hard Lemonade", "White Claw", "High Noon Graper", "Twisted Tea",
-    ].map((name) => ({ name })),
-  },
-  {
-    id: "drinks-soda",
-    title: "Soda",
-    column: "right",
-    items: [
-      "Pepsi", "Diet Pepsi", "Mountain Dew", "Diet Mountain Dew", "Diet A&W", "Dr. Pepper", "Coke", "Diet Coke",
-      "7-Up", "Diet 7-Up", "Sprite", "Cream Soda", "Lemonade", "Spring Grove Variety", "1919 Root Beer On Tap",
-      "Ginger Ale", "Iced Tea",
-    ].map((name) => ({
-      name,
-      featured: name === "1919 Root Beer On Tap",
-      img: name === "1919 Root Beer On Tap" ? "/assets/1919-root-beer.png" : undefined,
-    })),
-  },
-];
-
-const APPETIZERS: { name: string; price: number; note?: string }[] = [
-  { name: "Top of the Rock Crab Rangoon's", price: 8 },
-  { name: "Pickle Fries", price: 6 },
-  { name: "Chicken Tender Strips", price: 6 },
-  { name: "Jumbo Saxon Tots", price: 5, note: "Stuffed with cheddar, chives and bacon" },
-  { name: "Broccoli Bites", price: 6 },
-  { name: "Jalapeño Poppers", price: 6, note: "Stuffed with cream cheese" },
-  { name: "Mini Tacos", price: 5 },
-  { name: "Bread Sticks", price: 5 },
-  { name: "Onion Rings", price: 6 },
-  { name: "Pound of Wings", price: 11 },
-  { name: "White Cheddar Curds", price: 8 },
-  { name: "Fries", price: 5 },
-];
-
-const SAUCES = [
-  "Buffalo", "BBQ", "Roasted Garlic", "Blue Cheese", "Sweet Asian", "Ranch",
-  "Honey Mustard", "Chipotle Mayo", "Jalapeño Ranch", "Chipotle Ranch",
-];
 
 const DRINK_GROUP_ALIASES: Record<string, string[]> = {
   "drinks-tap": ["beer", "beers", "draft", "on tap", "tap beer"],
@@ -796,7 +662,7 @@ export default function MenuContent() {
 
   return (
     <>
-      <section className="page-hero" style={{ backgroundImage: "url('/assets/saxon-hall-interior.jpg')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/assets/saxon-hall-interior-hero.webp')" }}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Menu</div>
@@ -899,7 +765,7 @@ export default function MenuContent() {
                         {appetizers.map((a) => (
                           <div key={a.name} className="menu-app-row">
                             <div>
-                              <div className="menu-app-name">{a.name}</div>
+                              <h3 className="menu-app-name plain-heading">{a.name}</h3>
                               {a.note ? <div className="menu-note">{a.note}</div> : null}
                             </div>
                             <div className="menu-app-price">{money(a.price)}</div>
@@ -907,8 +773,8 @@ export default function MenuContent() {
                         ))}
                       </div>
                       <div className="menu-apps-media">
-                        <img src="/assets/417705baa457c1ee1f30c7c95ce7f6b3.jpg" alt="Saxon Tots with dipping sauce" />
-                        <img src="/assets/0ce03b506ff0cc99ab753516af698d3b.jpg" alt="Fried cheese curds" />
+                        <SiteImage src="/assets/saxon-tots.webp" alt="Saxon Tots with dipping sauce" />
+                        <SiteImage src="/assets/fried-cheese-curds.webp" alt="Fried cheese curds" />
                       </div>
                     </>
                   ) : null}
@@ -935,7 +801,7 @@ export default function MenuContent() {
                   <h2 id="specialty-heading">Specialty Pizzas</h2>
                 </div>
                 <div className="menu-panel-hero">
-                  <img src="/assets/pizza-party-cut.jpg" alt="Fresh cut pizza ready to share" />
+                  <SiteImage sizes="(max-width: 900px) 100vw, 960px" src="/assets/pizza-party-cut.webp" alt="Fresh cut pizza ready to share" />
                 </div>
                 <div className="menu-panel-cols">
                   {[pizzaLeft, pizzaRight].map((col, colIdx) => (
@@ -950,7 +816,7 @@ export default function MenuContent() {
                       {col.map((p) => (
                         <div key={p.name} className="menu-panel-item">
                           <div className="menu-panel-item-title">
-                            <span className="menu-panel-item-name">{p.name}</span>
+                            <h3 className="menu-panel-item-name">{p.name}</h3>
                             <span className="menu-panel-item-prices">
                               <span className="menu-panel-price">{money(p.p12)}</span>
                               <span className="menu-panel-price">{money(p.p16)}</span>
@@ -978,7 +844,7 @@ export default function MenuContent() {
                     {showThinCrust ? (
                       <div id="thin-crust" className="menu-build-card">
                         <div className="menu-build-media">
-                          <img src="/assets/320f5457c3952327e8ead38ee9c8524b.jpg" alt="Personal pizza with drink and chips" />
+                          <SiteImage src="/assets/personal-pizza.webp" alt="Personal pizza with drink and chips" />
                         </div>
                         <div className="menu-build-body">
                           <div className="menu-build-head">
@@ -1023,7 +889,7 @@ export default function MenuContent() {
                     {showCalzone ? (
                       <div id="calzone" className="menu-build-card">
                         <div className="menu-build-media">
-                          <img src="/assets/35535efa90ec0e649b6e15498bdb896a.jpg" alt="Golden calzone with dipping sauces" />
+                          <SiteImage src="/assets/calzone.webp" alt="Golden calzone with dipping sauces" />
                         </div>
                         <div className="menu-build-body">
                           <div className="menu-build-head">
@@ -1082,7 +948,7 @@ export default function MenuContent() {
                           {group.items.map((d) => (
                             <div key={d.name} className={`menu-panel-item${d.featured ? " is-featured" : ""}`}>
                               {d.featured ? <span className="menu-drinks-featured-badge">Featured</span> : null}
-                              {d.img ? <img className="menu-drinks-featured-img" src={d.img} alt="1919 Root Beer" /> : null}
+                              {d.img ? <SiteImage className="menu-drinks-featured-img" sizes="56px" src={d.img} alt="1919 Root Beer" /> : null}
                               <div className="menu-panel-item-title">
                                 {d.name}
                                 {d.note ? <span className="menu-drinks-note"> &ldquo;{d.note}&rdquo;</span> : null}
@@ -1113,9 +979,9 @@ export default function MenuContent() {
         </div>
       </div>
 
-      <section className="cta-banner" style={{backgroundImage: "url('/assets/pizza-party-cut.jpg')"}}><div className="cta-banner-inner"><h2>Hungry yet?</h2><p>Call ahead or stop by. Pizza is made from scratch, so it is worth the short&nbsp;wait.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>
+      <section className="cta-banner" style={{backgroundImage: "url('/assets/pizza-party-cut.webp')"}}><div className="cta-banner-inner"><h2>Hungry yet?</h2><p>Call ahead or stop by. Pizza is made from scratch, so it is worth the short&nbsp;wait.</p><div className="cta-banner-actions"><a className="btn" href="tel:5074824255" style={{background: "#f4e22c", color: "#1c1c1c"}}>
                 Call 507-482-4255
-              </a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>
+              </a><a className="btn" href="/events" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>See Upcoming Events</a><a className="btn" href="/hall-rental" style={{background: "transparent", color: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff"}}>
                 Hall Rental Details
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
                   <path d="M5 12h14M13 6l6 6-6 6" />

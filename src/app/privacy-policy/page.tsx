@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import StructuredData from "@/components/StructuredData";
+import { pageMetadata } from "@/lib/seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Saxon Hall Pizza & Pub",
-};
+export const metadata = pageMetadata("/privacy-policy");
 
 export default function Page() {
   return (
     <div style={{ width: "100%", minWidth: 0, background: "#faf6ea" }}>
+      <StructuredData path="/privacy-policy" />
       <SiteHeader />
 <section className="page-hero" style={{backgroundImage: "url('/assets/bar-corner.webp')"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%"}}><div style={{display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px"}}><div style={{fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c"}}>Privacy Policy</div><h1 style={{fontSize: "clamp(42px,6vw,72px)", fontWeight: "800", color: "#ffffff", marginTop: "4px"}}>Privacy Policy</h1><p style={{margin: "0", fontSize: "19px", color: "#e8e8e8", maxWidth: "62ch"}}>How we collect, use, and protect the information you share with us.</p></div></div></section><nav className="breadcrumb-bar" aria-label="Breadcrumb" style={{background: "#faf6ea"}}><div className="wrap" style={{display: "flex", flexWrap: "wrap", alignItems: "center"}}><a href="/">Home</a><span className="sep">/</span><span className="current">Privacy Policy</span></div></nav><section style={{background: "#faf6ea", padding: "56px 0 96px"}}><div style={{maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box"}} className="prose"><p style={{margin: "0 0 28px", fontSize: "16px", color: "#5a5650"}}>Last updated: November 26, 2026</p>
 <div style={{display: "flex", flexDirection: "column", gap: "28px"}}>
@@ -22,7 +22,7 @@ export default function Page() {
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "10px"}}>Children's Privacy</h2><p style={{margin: "0", color: "#5a5650"}}>Our website is intended for adults and is not directed to children under 13. We do not knowingly collect personal information from children.</p></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "10px"}}>Third Party Links</h2><p style={{margin: "0", color: "#5a5650"}}>Our website links to Facebook, Yelp, and other partner sites. We are not responsible for the privacy practices of those sites, and we encourage you to review their policies.</p></div>
 <div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "10px"}}>Changes to This Policy</h2><p style={{margin: "0", color: "#5a5650"}}>We may update this policy from time to time. The "Last updated" date shows when it was last changed.</p></div>
-<div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "10px"}}>Contact Us</h2><p style={{margin: "0", color: "#5a5650"}}>If you have questions about this policy or your information, contact us:</p><p style={{margin: "12px 0 0", color: "#1c1c1c", fontWeight: "700"}}>Saxon Hall Pizza & Pub<br /><a className="content-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener">702 Main St.<br />Brownsville, MN 55919</a><br />Phone: <a className="content-link" href="tel:5074824255">507-482-4255</a><br />Email: <a className="content-link" href="mailto:saxonhallpizza@gmail.com">saxonhallpizza@gmail.com</a></p></div>
+<div><h2 style={{fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "10px"}}>Contact Us</h2><p style={{margin: "0", color: "#5a5650"}}>If you have questions about this policy or your information, <a className="content-link" href="/contact">contact us</a>:</p><p style={{margin: "12px 0 0", color: "#1c1c1c", fontWeight: "700"}}>Saxon Hall Pizza & Pub<br /><a className="content-link" href="https://maps.google.com/?q=702+Main+St,+Brownsville,+MN+55919" target="_blank" rel="noopener">702 Main St.<br />Brownsville, MN 55919</a><br />Phone: <a className="content-link" href="tel:5074824255">507-482-4255</a><br />Email: <a className="content-link" href="mailto:saxonhallpizza@gmail.com">saxonhallpizza@gmail.com</a></p></div>
 </div>
 <div style={{marginTop: "40px"}}><a className="btn" href="/" style={{background: "#f4e22c", color: "#1c1c1c"}}>Back To Home</a></div></div></section>
       <SiteFooter />

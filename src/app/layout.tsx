@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ScrollToTop from "@/components/ScrollToTop";
+import { getPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Saxon Hall Pizza & Pub",
-  description: "Made from scratch pizza, cold drinks, and private events in Brownsville, MN.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: getPage("/").description,
+  applicationName: SITE_NAME,
   icons: {
     icon: [
       { url: "/favicon.ico?v=2" },
@@ -20,6 +23,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KBTGJN5S"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());`,
+          }}
+        />
+      </head>
       <body style={{ margin: 0 }}>
         {children}
         <ScrollToTop />

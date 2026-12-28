@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
+import { notFoundMetadata } from "@/lib/seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Page Not Found | Saxon Hall Pizza & Pub",
-};
+export const metadata = notFoundMetadata;
 
 const pages = [
   { href: "/", label: "Home" },
@@ -24,7 +22,7 @@ export default function Page() {
   return (
     <div style={{ width: "100%", minWidth: 0, background: "#faf6ea" }}>
       <SiteHeader />
-      <section className="page-hero" style={{backgroundImage: "url('/assets/bar-area.jpg')"}}>
+      <section className="page-hero" style={{backgroundImage: "url('/assets/bar-area.webp')"}}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>404</div>

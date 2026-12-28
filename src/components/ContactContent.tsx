@@ -2,6 +2,9 @@
 
 import { FormEvent, useState } from "react";
 
+const FORM_ENDPOINT =
+  "https://c--35090d08-71c8-4bb1-86cf-86e94c6a308a-prod.lovable.cloud/functions/v1/form-submit/a8faefc1-5f90-4e0b-8ecf-9d470bf9f9e8";
+
 type FieldKey = "name" | "phone" | "email" | "reason";
 
 const EMPTY: Record<FieldKey, string> = {
@@ -35,6 +38,8 @@ export default function ContactContent() {
     reason: false,
   });
   const [showError, setShowError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const setField = (key: FieldKey | "message", value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -43,8 +48,10 @@ export default function ContactContent() {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitError("");
     const nextInvalid: Record<FieldKey, boolean> = {
       name: !values.name.trim(),
       phone: !values.phone.trim(),
@@ -61,7 +68,39 @@ export default function ContactContent() {
       }
       return;
     }
-    window.location.href = "/thank-you";
+    const email = values.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setInvalid((prev) => ({ ...prev, email: true }));
+      setShowError(false);
+      setSubmitError("Please enter a valid email address.");
+      document.getElementById("ct-email")?.focus();
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          phone: values.phone.trim(),
+          email,
+          reason: values.reason,
+          message: values.message.trim(),
+          pageUrl: window.location.href,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+      const result = (await response.json().catch(() => ({}))) as { success?: boolean | string };
+      if (!response.ok || result.success === false || result.success === "false") {
+        throw new Error(`Form submission failed with status ${response.status}`);
+      }
+      window.location.href = "/thank-you";
+    } catch {
+      setSubmitError("Sorry, your message could not be sent. Please try again or call 507-482-4255.");
+      setSubmitting(false);
+    }
   };
 
   const fieldClass = (key: FieldKey) =>
@@ -71,7 +110,7 @@ export default function ContactContent() {
 
   return (
     <>
-      <section className="page-hero" style={{ backgroundImage: "url('/assets/bar-area.jpg')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/assets/bar-area.webp')" }}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Contact Us</div>
@@ -109,7 +148,7 @@ export default function ContactContent() {
                 gap: "16px",
               }}
             >
-              <h3 style={{ fontSize: "36px", fontWeight: "700", color: "#1c1c1c" }}>Send us a message</h3>
+              <h2 className="contact-form-title" style={{ fontWeight: "700", color: "#1c1c1c" }}>Send us a message</h2>
               <p style={{ margin: "0", fontSize: "16px", color: "#5a5650" }}>Required fields are marked with an asterisk (<span style={{ color: "#c8102e" }}>*</span>).</p>
               {showError && missingLabels.length > 0 ? (
                 <div
@@ -207,15 +246,20 @@ export default function ContactContent() {
                   style={{ font: "inherit", padding: "12px 14px", borderRadius: "12px", border: "2px solid #cfc7aa", background: "#fff", boxSizing: "border-box", width: "100%" }}
                 />
               </div>
+              {submitError ? (
+                <div role="alert" style={{ background: "#fff1f0", border: "1px solid #c8102e", color: "#1c1c1c", borderRadius: "12px", padding: "14px 16px", fontSize: "16px", lineHeight: "1.45" }}>
+                  {submitError}
+                </div>
+              ) : null}
               <div style={{ display: "flex", justifyContent: "flex-start", width: "100%", marginTop: "4px" }}>
-                <button type="submit" className="btn" style={{ background: "#c8102e", color: "#ffffff", border: "0", cursor: "pointer" }}>
-                  Send Message
+                <button type="submit" className="btn" disabled={submitting} aria-busy={submitting} style={{ background: "#c8102e", color: "#ffffff", border: "0", cursor: submitting ? "wait" : "pointer", opacity: submitting ? 0.7 : 1 }}>
+                  {submitting ? "Sending…" : "Send Message"}
                 </button>
               </div>
             </form>
             <div style={{ flex: "1 1 340px", minWidth: "0", display: "flex", flexDirection: "column", gap: "16px" }}>
               <aside style={{ flex: "0 0 auto", background: "#ffffff", borderRadius: "22px", padding: "22px 24px", boxShadow: "0 0 0 1px #e4dcc3", display: "flex", flexDirection: "column", gap: "12px" }}>
-                <div style={{ fontFamily: "'Barlow Condensed','Arial Narrow',sans-serif", fontSize: "24px", fontWeight: "700", textTransform: "uppercase", letterSpacing: ".02em", color: "#1c1c1c" }}>Contact Details</div>
+                <h2 className="contact-details-title" style={{ fontWeight: "700", color: "#1c1c1c" }}>Contact Details</h2>
                 <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", paddingBottom: "10px", borderBottom: "1px solid #e4dcc3" }}>
                   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8102e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", marginTop: "2px" }}><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.1a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2.1z" /></svg>
                   <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
@@ -266,10 +310,10 @@ export default function ContactContent() {
           </div>
         </div>
       </section>
-      <section className="cta-banner" style={{ backgroundImage: "url('/assets/bar-area.jpg')" }}>
+      <section className="cta-banner" style={{ backgroundImage: "url('/assets/bar-area.webp')" }}>
         <div className="cta-banner-inner">
           <h2>Prefer to call?</h2>
-          <p>We are happy to help with hall rental, events, or a menu question.<br />Reach out anytime we are open.</p>
+          <p>We are happy to help with <a className="content-link content-link--light" href="/hall-rental">hall rental</a>, <a className="content-link content-link--light" href="/events">events</a>, or a menu question.<br />Reach out anytime we are open.</p>
           <div className="cta-banner-actions">
             <a className="btn" href="tel:5074824255" style={{ background: "#f4e22c", color: "#1c1c1c" }}>
               Call 507-482-4255

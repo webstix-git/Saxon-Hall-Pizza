@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import StructuredData from "@/components/StructuredData";
+import { pageMetadata } from "@/lib/seo";
+import SiteImage from "@/components/SiteImage";
 import AboutTimeline from "@/components/AboutTimeline";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "About | Saxon Hall Pizza & Pub",
-};
+export const metadata = pageMetadata("/about");
 
 const timeline = [
   {
@@ -63,7 +63,7 @@ const highlights = [
   {
     title: "Scratch-made pizza",
     text: "Made-from-scratch pizzas featuring homemade dough, sauce and sausage.",
-    icon: <img src="/icons/about-us/pizza-slice.png?v=3" alt="" width={30} height={30} />,
+    icon: <img src="/icons/about-us/pizza-slice.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width={30} height={30} />,
   },
   {
     title: "Bar and appetizers",
@@ -132,8 +132,9 @@ const highlights = [
 export default function Page() {
   return (
     <div style={{ width: "100%", minWidth: 0, background: "#faf6ea" }}>
+      <StructuredData path="/about" />
       <SiteHeader />
-      <section className="page-hero" style={{ backgroundImage: "url('/assets/exterior-front.jpg')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/assets/exterior-front.webp')" }}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>About Us</div>
@@ -165,11 +166,11 @@ export default function Page() {
             </div>
             <div className="about-split-media">
               <figure className="about-photo about-photo--history">
-                <img src="/assets/history-building-stone.jpg" alt="Historic stone building that later became Saxon Hall Pizza & Pub" />
+                <SiteImage src="/assets/history-building-stone.webp" alt="Historic stone building that later became Saxon Hall Pizza & Pub" />
                 <figcaption>The stone building in its earlier years</figcaption>
               </figure>
               <figure className="about-photo about-photo--history">
-                <img src="/assets/history-blacksmith-shop.jpg" alt="Blacksmith shop interior with forge, tools, and workers" />
+                <SiteImage src="/assets/history-blacksmith-shop.webp" alt="Blacksmith shop interior with forge, tools, and workers" />
                 <figcaption>Thomas Graf’s blacksmith and repair shop</figcaption>
               </figure>
             </div>
@@ -182,20 +183,20 @@ export default function Page() {
           <div className="about-split about-split--today">
             <div className="about-split-media">
               <figure className="about-photo about-photo--today about-photo--today-lg">
-                <img src="/assets/exterior-front.jpg" alt="Saxon Hall Pizza & Pub front with stone, half-timber, and patio seating" />
+                <SiteImage src="/assets/exterior-front.webp" alt="Saxon Hall Pizza & Pub front with stone, half-timber, and patio seating" />
                 <figcaption>Saxon Hall Pizza &amp; Pub</figcaption>
               </figure>
               <div className="about-today-thumbs">
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/front-street-view.jpg" alt="Front of Saxon Hall with the Sachsen Halle signs and stone facade on a sunny day" />
+                  <SiteImage src="/assets/front-street-view.webp" alt="Front of Saxon Hall with the Sachsen Halle signs and stone facade on a sunny day" />
                   <figcaption>Front of Saxon Hall</figcaption>
                 </figure>
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/bar-area.jpg" alt="Saxon Hall bar with stools, liquor shelves, and stone wall" />
+                  <SiteImage src="/assets/bar-area.webp" alt="Saxon Hall bar with stools, liquor shelves, and stone wall" />
                   <figcaption>The bar</figcaption>
                 </figure>
                 <figure className="about-photo about-photo--today">
-                  <img src="/assets/hall-upstairs.jpg" alt="Upstairs hall with picnic tables, stone walls, and timber beams" />
+                  <SiteImage src="/assets/hall-upstairs.webp" alt="Upstairs hall with picnic tables, stone walls, and timber beams" />
                   <figcaption>Upstairs hall</figcaption>
                 </figure>
               </div>
@@ -207,22 +208,22 @@ export default function Page() {
                 From that long building history, Saxon Hall Pizza &amp; Pub is today a welcoming neighborhood restaurant, pub, and community gathering place in Brownsville. Guests come for made-from-scratch pizza, a full-service bar, and a hall that still feels like a small-town gathering place.
               </p>
               <p className="about-lead about-lead--light">
-                The kitchen still builds every pie from homemade dough, sauce, and sausage, with a full list of appetizers and drinks close at hand. Weeknights and weekends both bring happy hour specials, and the bar stays busy with regulars, travelers, and families sharing a table.
+                The kitchen still builds every pie from homemade dough, sauce, and sausage, with a full list of <a className="content-link content-link--light" href="/menu#appetizers">appetizers</a> and <a className="content-link content-link--light" href="/menu#drinks">drinks</a> close at hand. Weeknights and weekends both bring happy hour specials, and the bar stays busy with regulars, travelers, and families sharing a table.
               </p>
               <p className="about-lead about-lead--light">
-                Outside, the beer garden and fire pit give guests room to sit with a drink. Inside, the custom bar, pub tables, and upstairs hall carry the rustic character of the old stone building. Live music, bingo, meat raffles, and private events keep the hall in use, and the welcome is the same for first-time visitors and longtime neighbors.
+                Outside, the beer garden and fire pit give guests room to sit with a drink. Inside, the custom bar, pub tables, and upstairs hall carry the rustic character of the old stone building. See them in our <a className="content-link content-link--light" href="/gallery">photo gallery</a>. Live music, <a className="content-link content-link--light" href="/events#bingo">bingo</a>, <a className="content-link content-link--light" href="/events#meat-raffles">meat raffles</a>, and <a className="content-link content-link--light" href="/hall-rental">private events</a> keep the hall in use, and the welcome is the same for first-time visitors and longtime neighbors.
               </p>
             </div>
           </div>
           <div className="about-today-highlights">
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>At Saxon Hall</div>
-            <h3 className="about-today-highlights-title">Pizza, drinks, and a gathering place</h3>
+            <h2 className="about-today-highlights-title">Pizza, drinks, and a gathering place</h2>
             <div className="about-highlights about-highlights--today">
               {highlights.map((item) => (
                 <article key={item.title} className="about-highlight">
                   <div className="about-highlight-head">
                     {item.icon}
-                    <h4>{item.title}</h4>
+                    <h3>{item.title}</h3>
                   </div>
                   <p>{item.text}</p>
                 </article>
@@ -232,7 +233,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className="cta-banner" style={{ backgroundImage: "url('/assets/exterior-front.jpg')" }}>
+      <section className="cta-banner" style={{ backgroundImage: "url('/assets/exterior-front.webp')" }}>
         <div className="cta-banner-inner">
           <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Visit us</div>
           <h2>Come Experience Saxon&nbsp;Hall</h2>

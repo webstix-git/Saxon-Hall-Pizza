@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+import StructuredData from "@/components/StructuredData";
+import { pageMetadata } from "@/lib/seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Site Map | Saxon Hall Pizza & Pub",
-};
+export const metadata = pageMetadata("/site-map");
 
 const pages = [
   { href: "/", label: "Home" },
@@ -14,6 +13,20 @@ const pages = [
   { href: "/hall-rental", label: "Hall Rental" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact Us" },
+];
+
+const menuSections = [
+  { href: "/menu#appetizers", label: "Appetizers" },
+  { href: "/menu#specialty", label: "Specialty Pizzas" },
+  { href: "/menu#thin-crust", label: "Thin Crust Pizza" },
+  { href: "/menu#calzone", label: "Calzone" },
+  { href: "/menu#drinks", label: "Drinks" },
+];
+
+const policies = [
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/ai-policy", label: "AI Policy" },
+  { href: "/ai-readiness", label: "AI Readiness Service Index" },
 ];
 
 function LinkList({ items }: { items: { href: string; label: string }[] }) {
@@ -33,8 +46,9 @@ function LinkList({ items }: { items: { href: string; label: string }[] }) {
 export default function Page() {
   return (
     <div style={{ width: "100%", minWidth: 0, background: "#faf6ea" }}>
+      <StructuredData path="/site-map" />
       <SiteHeader />
-      <section className="page-hero" style={{backgroundImage: "url('/assets/bar-area.jpg')"}}>
+      <section className="page-hero" style={{backgroundImage: "url('/assets/bar-area.webp')"}}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "820px" }}>
             <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: ".18em", textTransform: "uppercase", color: "#f4e22c" }}>Site Map</div>
@@ -52,10 +66,18 @@ export default function Page() {
       </nav>
       <section style={{ background: "#faf6ea", padding: "72px 0 96px" }}>
         <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0", boxSizing: "border-box" }} className="prose">
-          <div style={{ display: "flex", flexDirection: "column", gap: "36px", maxWidth: "420px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: "36px" }}>
             <div>
               <h2 style={{ fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px" }}>Pages</h2>
               <LinkList items={pages} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px" }}>Menu Sections</h2>
+              <LinkList items={menuSections} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: "36px", fontWeight: "800", color: "#1c1c1c", marginBottom: "16px" }}>Policies &amp; Info</h2>
+              <LinkList items={policies} />
             </div>
           </div>
           <div style={{ marginTop: "40px" }}>

@@ -56,7 +56,7 @@ export default function Lightbox() {
       overlay.hidden = true;
       overlay.setAttribute("aria-hidden", "true");
       document.documentElement.style.overflow = "";
-      if (imgEl) imgEl.src = "";
+      if (imgEl) imgEl.removeAttribute("src");
     };
 
     const onClick = (e: Event) => {
@@ -109,7 +109,7 @@ export default function Lightbox() {
         </button>
         <div className="lb-frame-wrap">
           <div className="lb-frame">
-            <img id="lb-img" src="" alt="" />
+            <img id="lb-img" alt="" />
           </div>
         </div>
         <button type="button" className="lb-nav" id="lb-next" aria-label="Next image">
