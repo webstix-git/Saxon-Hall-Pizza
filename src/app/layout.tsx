@@ -32,6 +32,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   gtag('js', new Date());`,
           }}
         />
+        <script
+          defer
+          data-site="e71d8e7ea7d54759"
+          data-endpoint="https://c--35090d08-71c8-4bb1-86cf-86e94c6a308a-prod.lovable.cloud/functions/v1/track-event"
+          src="https://midwestfamilyportal.com/track.js"
+        />
       </head>
       <body style={{ margin: 0 }}>
         {children}
